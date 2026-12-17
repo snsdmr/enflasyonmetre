@@ -1,0 +1,27 @@
+name: Gunluk sayfa uretimi
+on:
+  schedule:
+    - cron: '30 19 * * *'   # 22:30 Türkiye
+  workflow_dispatch:
+  push:
+    paths: ['build.py', '.github/workflows/build.yml', 'templates/**']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Veriyi cek
+        run: |
+          curl -sL --retry 3 -m 120 "https://script.google.com/macros/s/AKfycbwtE1Wdswao6Ocg3sVyHgCO_P4V5uXCJA--wT22V-QGX3hn8cM_am4tcvEFZjuiKzIf-Q/exec?format=json" -o data.json.new
+          python3 -c "import json;json.load(open('data.json.new'))" && mv data.json.new data.json
+      - name: Sayfalari uret
+        run: if [ -f build.py ]; then python3 build.py; fi
+      - name: Kaydet
+        run: |
+          git config user.name "enflasyonmetre-bot"
+          git config user.email "bot@enflasyonmetre.online"
+          git add -A
+          git diff --cached --quiet || git commit -m "Gunluk guncelleme $(date -u +%F)"
+          git push
