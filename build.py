@@ -47,16 +47,16 @@ def page(path, title, desc, body, crumbs=()):
     bc = " / ".join([f'<a href="{u}">{E(t)}</a>' for t, u in crumbs] + [E(title.split(" | ")[0])])
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
           "url": url, "dateModified": LAST, "inLanguage": "tr",
-          "isPartOf": {"@type": "WebSite", "name": "Enflasyonmetre", "url": SITE + "/"}}
+          "isPartOf": {"@type": "WebSite", "name": "Enflasyonmetre", "url": SITE + "/"}, "author": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/"}}
     out = f"""<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{url}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {SNIP}</head><body>
-<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">Enflasyonmetre</a><nav><a href="/">Canlı panel</a><a href="/urunler/">Ürünler</a><a href="/gruplar/">Gruplar</a><a href="/sosyal/">Sosyal gruplar</a></nav></header>
+<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">Enflasyonmetre</a><nav><a href="/">Canlı panel</a><a href="/urunler/">Ürünler</a><a href="/gruplar/">Gruplar</a><a href="/sosyal/">Sosyal gruplar</a><a href="/iletisim/">İletişim</a></nav></header>
 <main><div class="bc">{bc}</div>{body}
-<p class="foot">Son güncelleme: {tr_date(LAST)}. Endeks bazı: {tr_date(M["base"])} = 100. Veriler her gün 22:00'de otomatik toplanır.</p></main>
+<p class="foot">Son güncelleme: {tr_date(LAST)}. Endeks bazı: {tr_date(M["base"])} = 100. Veriler her gün 22:00'de otomatik toplanır.<br>Bu site <a href="https://sinandemir.net/" rel="author">Sinan Demir</a> tarafından yapıldı · <a href="https://sinandemir.net/">sinandemir.net</a></p></main>
 </body></html>"""
     p = "." + path
     os.makedirs(p, exist_ok=True)
@@ -147,11 +147,21 @@ listing("/urunler/", "Ürün bazında enflasyon | Enflasyonmetre", "Takip edilen
 listing("/gruplar/", "Harcama gruplarına göre enflasyon | Enflasyonmetre", "TÜFE harcama gruplarına göre günlük enflasyon.", group_rows)
 listing("/sosyal/", "Sosyal gruplara göre enflasyon | Enflasyonmetre", "Emekli, öğrenci, beyaz yaka gibi gruplar için kişisel enflasyon.", soc_rows)
 
+# iletişim sayfası
+RELAY = open("relay.txt").read().strip() if os.path.exists("relay.txt") else ""
+form = f"""<h1>İletişim</h1><p class='lead'>Soru, öneri veya hata bildirimi için yazabilirsin. Mesajın doğrudan bana ulaşır.</p>
+<form id="cf" class="cf"><label>Adın<input name="name" maxlength="100"></label><label>E-posta adresin<input name="email" type="email" maxlength="200"></label>
+<label>Mesajın<textarea name="message" rows="6" required minlength="2" maxlength="5000"></textarea></label>
+<input name="hp" class="hp" tabindex="-1" autocomplete="off"><button type="submit">Gönder</button><p id="cfok"></p></form>
+<script>document.getElementById('cf').addEventListener('submit',function(e){{e.preventDefault();var f=e.target,d=new URLSearchParams(new FormData(f));d.append('s','enflasyonmetre.online');
+var o=document.getElementById('cfok');o.textContent='Gönderiliyor...';fetch('{RELAY}',{{method:'POST',mode:'no-cors',body:d}}).then(function(){{f.reset();o.textContent='Teşekkürler, mesajın ulaştı.';}}).catch(function(){{o.textContent='Gönderilemedi, lütfen tekrar dene.';}});}});</script>"""
+urls.append(page("/iletisim/", "İletişim | Enflasyonmetre", "Enflasyonmetre ile iletişime geç: soru, öneri ve hata bildirimi.", form))
+
 # ana sayfadaki statik özet (panelin altında)
 summary = (f"<section class='static'><h1>Enflasyonmetre: Türkiye için bağımsız günlük enflasyon endeksi</h1>"
            f"<p>{tr_date(LAST)} itibarıyla genel endeks <b>{fmt(gen['v'])}</b>, günlük değişim {pct(gen['c'])}. "
            f"Market, akaryakıt, enerji, kira, ulaşım ve daha birçok kalemin fiyatı her gün otomatik olarak toplanıyor.</p>"
-           f"<p><a href='/urunler/'>Ürün bazında enflasyon</a> · <a href='/gruplar/'>Harcama grupları</a> · <a href='/sosyal/'>Sosyal gruplar</a></p></section>")
+           f"<p><a href='/urunler/'>Ürün bazında enflasyon</a> · <a href='/gruplar/'>Harcama grupları</a> · <a href='/sosyal/'>Sosyal gruplar</a></p><p style='font-size:13px;color:#8b949e'>Bu site <a href='https://sinandemir.net/' rel='author'>Sinan Demir</a> tarafından yapıldı · <a href='https://sinandemir.net/'>sinandemir.net</a></p></section>")
 idx = open("index.html", encoding="utf-8").read()
 idx = re.sub(r"<!--OZET-->.*?<!--/OZET-->", "", idx, flags=re.S)
 idx = idx.replace("</body>", f"<!--OZET-->{summary}<!--/OZET-->\n</body>", 1)

@@ -7,3 +7,6 @@ a{color:#58a6ff}.bc{font-size:13px;color:#8b949e}.bc a{color:#8b949e}.lead{font-
 table{width:100%;border-collapse:collapse;font-size:14px;background:#1b2130}th,td{padding:7px 10px;border-bottom:1px solid #2a3142;text-align:left}
 th{color:#8b949e;font-weight:600}.up{color:#f85149}.down{color:#3fb950}.foot{margin-top:32px;font-size:13px;color:#8b949e}
 header .logo{display:flex;align-items:center;gap:8px}
+.cf{display:flex;flex-direction:column;gap:12px;max-width:560px}.cf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#8b949e}
+.cf input,.cf textarea{background:#1b2130;border:1px solid #2a3142;color:#e6edf3;padding:9px;font:inherit;border-radius:4px}
+.cf button{align-self:flex-start;background:#238636;color:#fff;border:0;padding:10px 22px;border-radius:4px;font-weight:600;cursor:pointer}.hp{display:none}
