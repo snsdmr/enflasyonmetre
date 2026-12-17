@@ -52,9 +52,9 @@ def page(path, title, desc, body, crumbs=()):
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{url}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
-<link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {SNIP}</head><body>
-<header><a class="logo" href="/">Enflasyonmetre</a><nav><a href="/">Canlı panel</a><a href="/urunler/">Ürünler</a><a href="/gruplar/">Gruplar</a><a href="/sosyal/">Sosyal gruplar</a></nav></header>
+<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">Enflasyonmetre</a><nav><a href="/">Canlı panel</a><a href="/urunler/">Ürünler</a><a href="/gruplar/">Gruplar</a><a href="/sosyal/">Sosyal gruplar</a></nav></header>
 <main><div class="bc">{bc}</div>{body}
 <p class="foot">Son güncelleme: {tr_date(LAST)}. Endeks bazı: {tr_date(M["base"])} = 100. Veriler her gün 22:00'de otomatik toplanır.</p></main>
 </body></html>"""
