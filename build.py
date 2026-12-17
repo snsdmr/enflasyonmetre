@@ -161,7 +161,7 @@ urls.append(page("/iletisim/", "İletişim | Enflasyonmetre", "Enflasyonmetre il
 summary = (f"<section class='static'><h1>Enflasyonmetre: Türkiye için bağımsız günlük enflasyon endeksi</h1>"
            f"<p>{tr_date(LAST)} itibarıyla genel endeks <b>{fmt(gen['v'])}</b>, günlük değişim {pct(gen['c'])}. "
            f"Market, akaryakıt, enerji, kira, ulaşım ve daha birçok kalemin fiyatı her gün otomatik olarak toplanıyor.</p>"
-           f"<p><a href='/urunler/'>Ürün bazında enflasyon</a> · <a href='/gruplar/'>Harcama grupları</a> · <a href='/sosyal/'>Sosyal gruplar</a></p><p style='font-size:13px;color:#8b949e'>Bu site <a href='https://sinandemir.net/' rel='author'>Sinan Demir</a> tarafından yapıldı · <a href='https://sinandemir.net/'>sinandemir.net</a></p></section>")
+           f"<p><a href='/urunler/'>Ürün bazında enflasyon</a> · <a href='/gruplar/'>Harcama grupları</a> · <a href='/sosyal/'>Sosyal gruplar</a> · <a href='/iletisim/'>İletişim</a></p><p style='font-size:13px;color:#8b949e'>Bu site <a href='https://sinandemir.net/' rel='author'>Sinan Demir</a> tarafından yapıldı · <a href='https://sinandemir.net/'>sinandemir.net</a></p></section>")
 idx = open("index.html", encoding="utf-8").read()
 idx = re.sub(r"<!--OZET-->.*?<!--/OZET-->", "", idx, flags=re.S)
 idx = idx.replace("</body>", f"<!--OZET-->{summary}<!--/OZET-->\n</body>", 1)
