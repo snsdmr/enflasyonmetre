@@ -1,7 +1,8 @@
 name: Gunluk sayfa uretimi
 on:
   schedule:
-    - cron: '30 19 * * *'   # 22:30 Türkiye
+    - cron: '37 19 * * *'   # 22:37 Türkiye
+    - cron: '17 21 * * *'   # 00:17 Türkiye (gecikirse ikinci deneme)
   workflow_dispatch:
   push:
     paths: ['build.py', '.github/workflows/build.yml', 'templates/**']
@@ -25,3 +26,14 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "Gunluk guncelleme $(date -u +%F)"
           git push
+      - name: Arama motorlarina bildir (IndexNow)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import re, json, urllib.request
+          u = re.findall(r"<loc>(.*?)</loc>", open("sitemap.xml", encoding="utf-8").read())
+          k = "7c1f0e5b9a3d4826b0e4d5f6a7c89132"
+          d = json.dumps({"host": "enflasyonmetre.online", "key": k, "urlList": u}).encode()
+          r = urllib.request.Request("https://api.indexnow.org/indexnow", d, {"Content-Type": "application/json; charset=utf-8"})
+          print(urllib.request.urlopen(r, timeout=30).status, len(u))
+          PY
