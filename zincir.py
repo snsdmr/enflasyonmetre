@@ -64,29 +64,38 @@ def ekle(D, LAST):
 
 # Fişlerden gelen gerçek fiyatlar: yalnızca bilinen zincirler ve birebir eşleşen ürünler. Karşılaştırma ve endekse karışmaz.
 BILINEN = [("bim", "BİM"), ("a101", "A101"), ("a 101", "A101"), ("yeni magazacilik", "A101"), ("sok market", "Şok"), ("migros", "Migros"), ("carrefour", "CarrefourSA"), ("tarim kredi", "Tarım Kredi"), ("hakmar", "Hakmar"), ("happy", "Happy Center"), ("mopas", "Mopaş"), ("anpa", "Anpa Gross"), ("cagri", "Çağrı"), ("gurmar", "Gürmar"), ("bizim toptan", "Bizim Toptan"), ("onur market", "Onur"), ("file market", "File"), ("metro gross", "Metro"), ("showmar", "Showmar"), ("groseri", "Groseri"), ("yunus market", "Yunus"), ("sariyer market", "Sarıyer Market"), ("altunbilekler", "Altunbilekler"), ("ozhan", "Özhan"), ("pehlivanoglu", "Pehlivanoğlu")]
-def fislerden(FU, yol="fisler.json"):
+FIS_GUN = 14   # bu kadar gün içindeki fişin fiyatı güncel sayılır
+def _fis_oku(yol="fisler.json"):
     try: O = json.load(open(yol, encoding="utf-8"))
-    except Exception: return 0
-    ad = defaultdict(set)
-    for k, x in FU.items():
-        c = coz(x["n"])
-        if c: ad[c].add(k)
-    en = {}
+    except Exception: return []
+    R = []
     for o in O if isinstance(O, list) else []:
-        try: urun, market, tarih, birim = o[:4]
+        try: urun, market, tarih, birim = str(o[0]), str(o[1]), str(o[2]), float(o[3])
         except Exception: continue
-        s = " " + str(market).translate(TR).lower() + " "
-        m = next((b for a, b in BILINEN if a in s), None); c = coz(str(urun))
-        if not m or c not in ad or len(ad[c]) != 1 or not re.fullmatch(r"20\d\d-\d\d-\d\d", str(tarih)): continue
-        k = next(iter(ad[c])); f = sorted(v[1] for v in FU[k]["f"].values())
-        if not f or not .6 <= birim / f[len(f) // 2] <= 1.6: continue      # yanlış okuma ya da uydurma fiş
-        if (k, m) not in en or tarih > en[(k, m)][2]: en[(k, m)] = [m, round(float(birim), 2), tarih]
-    for (k, _), v in en.items(): FU[k].setdefault("fis", []).append(v)
-    return len(en)
+        s = " " + market.translate(TR).lower() + " "; m = next((b for a, b in BILINEN if a in s), None); c = coz(urun)
+        if m and c and birim > 0 and re.fullmatch(r"20\d\d-\d\d-\d\d", tarih): R.append((c, m, tarih, round(birim, 2), urun, str(o[5]) if len(o) > 5 else ""))
+    return sorted(R, key=lambda r: r[2])
+def fis_kat(U, LAST, alt=.6, ust=1.6):
+    """Fişlerdeki fiyatları [ad, kalem, resim, fiyatlar, ...] listesine market fiyatı olarak katar.
+    Marketin fiyatını zaten her gün topluyorsak o kalır; toplamıyorsak fişteki fiyat tarihiyle eklenir."""
+    ad = defaultdict(list)
+    for i, u in enumerate(U):
+        c = coz(u[0])
+        if c: ad[c].append(i)
+    n = 0; bas = (datetime.date.fromisoformat(LAST) - datetime.timedelta(days=FIS_GUN)).isoformat()
+    for c, m, t, p, *_ in _fis_oku():
+        if t < bas or len(ad.get(c, ())) != 1: continue
+        f = U[ad[c][0]][3]; g = sorted(x[1] for x in f if len(x) < 5) or sorted(x[1] for x in f)
+        if not alt <= p / g[len(g) // 2] <= ust: continue      # yanlış okuma ya da uydurma fiş
+        e = next((x for x in f if x[0] == m), None)
+        if e is None: f.append([m, p, 0, "", t]); n += 1
+        elif len(e) > 4: e[1], e[4] = p, t                     # aynı marketten daha yeni fiş
+        f.sort(key=lambda x: x[1])
+    return n
 
 # Tek zincirde bulunan geniş ürün listesi (fiş eşleştirme ve fiyat arama için) + fişlerden öğrenilen ürünler
 KISA = [(r"^(Etc|ETC)\.\s*((Srt|Ksp|SB\.TAT|Ktl)\.?)?\s*", ""), (r"\bM\.\s*Suyu\b", "Meyve Suyu"), (r"\bDnk\.?\s*", "Dondurulmuş "), (r"\bUnm\.?\s*", "Unlu Mamul "), (r"\b(Imp|Inh)\.?\s+", ""), (r"\bTvk\b\.?", "Tavuk"), (r"\bPkt\b", "Paket"), (r"(?<![\d.])1/1\b", "1 Lt"), (r"(?<![\d.])1/2\b", "500 Ml"), (r"\s+", " ")]
-def ekliste(D, LAST, FU, yol="fisler.json"):
+def ekliste(D, LAST, FU):
     var = {coz(x["n"]) for x in FU.values()}; O = []; gun = datetime.date.fromisoformat
     for y in sorted(glob.glob("veri/zincir-*.json")):
         z = json.load(open(y, encoding="utf-8"))
@@ -101,20 +110,15 @@ def ekliste(D, LAST, FU, yol="fisler.json"):
             if len(n) < 4 or (coz(n) and coz(n) in var): continue
             G[n].append(x[1]); R[n] = r
         for n, f in G.items(): f.sort(); O.append([n, R[n], "", [[z["ad"], f[len(f) // 2], 0, ""]], ""])
-    # fişlerden öğrenme: listede olmayan ürün en az 3 ayrı fişte görülürse eklenir
-    try: F = json.load(open(yol, encoding="utf-8"))
-    except Exception: F = []
+    kat = fis_kat(O, LAST, .4, 1.8)
+    # fişlerden öğrenme: listede olmayan ürün en az 2 ayrı fişte görülürse eklenir
     H = defaultdict(list); bil = var | {coz(o[0]) for o in O}
-    for o in F if isinstance(F, list) else []:
-        try: urun, market, tarih, birim = o[:4]; tur = o[5] if len(o) > 5 else ""
-        except Exception: continue
-        s = " " + str(market).translate(TR).lower() + " "; m = next((b for a, b in BILINEN if a in s), None); c = coz(str(urun))
-        if m and c and c not in bil and len(c[1]) >= 2 and birim > 0: H[c].append((str(tarih), m, float(birim), str(urun), str(tur)))
+    for r in _fis_oku():
+        if r[0] not in bil and len(r[0][1]) >= 2: H[r[0]].append(r)
     ogr = 0
     for c, L in H.items():
-        if len({(t, m) for t, m, *_ in L}) < 3: continue
-        L.sort(); en = {}
-        for t, m, b, u, tu in L: en[m] = [m, round(b, 2), 0, ""]
-        O.append([L[-1][3], (L[-1][4] or "Fişlerden").capitalize(), "", sorted(en.values(), key=lambda f: f[1]), ""]); ogr += 1
-    print("geniş liste", len(O), "ürün, fişlerden öğrenilen", ogr)
+        if len({(r[1], r[2]) for r in L}) < 2: continue
+        en = {r[1]: [r[1], r[3], 0, "", r[2]] for r in L}
+        O.append([L[-1][4], (L[-1][5] or "Fişlerden").capitalize(), "", sorted(en.values(), key=lambda f: f[1]), ""]); ogr += 1
+    print("geniş liste", len(O), "ürün, fişten katılan fiyat", kat, "öğrenilen ürün", ogr)
     return O

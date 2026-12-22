@@ -325,7 +325,7 @@ nfiyat, nurun = len(D["products"]), len({p["id"].split("|")[0] if p["id"].starts
 tam = lambda n: f"{n:,}".replace(",", ".")
 urls.append(page("/metodoloji/", "Metodoloji: endeks nasıl hesaplanıyor? | Enflasyonmetre", "Fiyatlar nereden geliyor, endeks nasıl hesaplanıyor, resmi TÜFE'den farkı ne? Veri kaynakları, ağırlıklar ve sınırlar.",
     f"""<h1>Metodoloji</h1><p class='lead'>{tr_date(LAST)} itibarıyla {len(all_items)} kalemde {tam(nurun)} ürün için {tam(nfiyat)} fiyat izleniyor.</p>
-<h2>Veri kaynakları</h2><p>Market fiyatları T.C. Ticaret Bakanlığı'nın Market Fiyatı servisinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Elektrik, su, doğal gaz, ulaşım ve benzeri kalemlerde resmi tarifeler ve haber kaynakları kullanılır; bir tarife değişikliği en az iki kaynakta doğrulanmadan işlenmez.{' ' + ' ve '.join(EK) + ' fiyatları zincirin kendi internet sitesinden alınır, karşılaştırmalarda kullanılır ama endeks hesabına girmez.' if EK else ''}</p>
+<h2>Veri kaynakları</h2><p>Market fiyatları T.C. Ticaret Bakanlığı'nın Market Fiyatı servisinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Elektrik, su, doğal gaz, ulaşım ve benzeri kalemlerde resmi tarifeler ve haber kaynakları kullanılır; bir tarife değişikliği en az iki kaynakta doğrulanmadan işlenmez.{' ' + ' ve '.join(EK) + ' fiyatları zincirin kendi internet sitesinden alınır, karşılaştırmalarda kullanılır ama endeks hesabına girmez.' if EK else ''}{' Okurların okuttuğu market fişlerindeki fiyatlar da kullanılır: son ' + str(zincir.FIS_GUN) + ' güne ait, toplamı tutan ve olağan aralıktaki fiyatlar, o marketin fiyatını kendimiz toplamıyorsak tarihiyle birlikte karşılaştırmaya eklenir. Bu fiyatlar da endeks hesabına girmez.' if FIS else ''}</p>
 <h2>Kalem endeksi</h2><p>Her ürünün birim fiyatı (kg, litre veya adet) kendi önceki fiyatıyla karşılaştırılır. Kalem endeksi bu oranların geometrik ortalamasıyla zincirlenir (Jevons yöntemi).</p>
 <h2>Genel endeks</h2><p>Kalemler, TÜİK'in 2026 harcama grubu ağırlıklarıyla birleştirilir (Laspeyres yöntemi). Sosyal grup endekslerinde o grubun harcama ağırlıkları kullanılır. Baz tarih {tr_date(M['base'])} = 100'dür.</p>
 <h2>Eksik veri</h2><p>Bir ürün o gün okunamazsa fiyatı, kalemin o günkü ortalama değişimiyle tahmin edilir. Ürün geri geldiğinde gerçek fiyat bu tahminle karşılaştırılır.</p>
@@ -365,8 +365,9 @@ for p in D["products"]:
     x = FU.setdefault(p["id"].split("|")[0], {"n": p["n"], "i": p["i"], "r": "", "f": {}, "b": "" if p.get("b") in (None, "Markasız") else p["b"]})
     if p.get("img") and not x["r"]: x["r"] = p["img"]
     if p["m"] not in x["f"] or p["p"] < x["f"][p["m"]][1]: x["f"][p["m"]] = [p["m"], p["p"], round(p.get("u") or 0, 2), p.get("un") or ""]
-print("fişlerden", zincir.fislerden(FU), "fiyat")
-json.dump({"d": LAST, "u": [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted(x["f"].values(), key=lambda f: f[1]), x["b"], *([x["fis"]] if x.get("fis") else [])] for x in FU.values()]}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+_U = [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted((list(f) for f in x["f"].values()), key=lambda f: f[1]), x["b"]] for x in FU.values()]
+print("fişlerden katılan fiyat:", zincir.fis_kat(_U, LAST))
+json.dump({"d": LAST, "u": _U}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump({"d": LAST, "u": zincir.ekliste(D, LAST, FU)}, open("ek.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 def onceki(p): return p["p"] / (1 + p["ch"] / 100)
 dg = [p for p in D["products"] if p["id"].startswith("mf:") and p.get("ch") and p.get("st") == "olcum" and p.get("fd") == LAST and p.get("img") and abs(p["ch"]) < 70]
