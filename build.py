@@ -77,7 +77,7 @@ def kirinti(t): return re.sub(r",? \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ 2
 def alt():
     """Her sayfanın altındaki bağlantılar: Google ve ziyaretçi bütün bölümlere tek tıkla ulaşır."""
     K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
-         ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/")) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"))),
+         ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), *((("Yayınlanan fişler", "/fisler/"),) if os.path.exists("yayin_acik.txt") else ())) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"))),
          ("Enflasyon", (("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
          ("Site", (("Hakkında", "/hakkinda/"), ("Detaylı panel", "/panel/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("İletişim", "/iletisim/"))))
     return '<div class="altl">' + "".join(f"<div><b>{b}</b>" + "".join(f'<a href="{u}">{t}</a>' for t, u in L) + "</div>" for b, L in K) + "</div>"
@@ -293,10 +293,11 @@ urls.append(page("/fiyatlar/", f"Hangi ürün hangi markette kaça? {tr_date(LAS
 
 # fiş okuma ve üye sayfası (fis_acik.txt varsa yayında)
 GIZ_FIS = """<h2>Fiş okuma</h2><p>Yüklediğin fiş fotoğrafı okunmak üzere Google Gemini veya Mistral servisine gönderilir. Bu servislerin ücretsiz sürümleri gelen görselleri ürünlerini geliştirmek için kullanabilir. @@RES@@ Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz.</p>
-<p>Fişteki market, tarih, ürün, adet ve fiyat bilgisi, üyelik bilgilerinle eşleştirilmeden saklanır ve sitede "fişlerden gelen fiyat" olarak gösterilebilir. Fiş analizi sayfasındaki "Son fişlerin" bölümünden fişi silersen bu kayıt da silinir. Son fişlerin kendi tarayıcında saklanır. Sayfadan çıkarsan sonucu bulabilmen için sunucuda 6 saat bekletilir.</p>
+<p>Fişteki market, tarih, ürün, adet ve fiyat bilgisi, üyelik bilgilerinle eşleştirilmeden saklanır ve sitede "fişlerden gelen fiyat" olarak gösterilebilir. Fiş analizi sayfasındaki "Son fişlerin" bölümünden fişi silersen bu kayıt da silinir. Son fişlerin kendi tarayıcında saklanır. Fişini yayınlamayı kabul edersen fotoğrafı (karaladığın yerler kapalı olarak), ürünleri, tarihi, marketi, adının baş harfi, şehrin ve notun onaydan sonra herkese açık yayınlanır. İzni istediğin an fişi yayından kaldırarak geri alabilirsin. Sayfadan çıkarsan sonucu bulabilmen için sunucuda 6 saat bekletilir.</p>
 <h2>Üyelik</h2><p>Üye olursan adın, soyadın, e-posta adresin, şehrin, verirsen telefon numaran ve kaydettiğin fişlerin ürün, tutar, market ve tarih bilgileri saklanır. Bu bilgiler hesabını açmak ve sana harcama analizi göstermek için kullanılır, üçüncü kişilere satılmaz. Kayıtlar Google altyapısında, yurt dışındaki sunucularda tutulabilir. Şifren okunabilir biçimde saklanmaz. Hesabım sayfasından tek tek fişlerini veya hesabının tamamını silebilirsin. Silinen hesabın bilgileri hemen kaldırılır.</p>
 """
 FIS = os.path.exists("fis_acik.txt")
+YAYIN = os.path.exists("yayin_acik.txt")
 RL = (open("relay_fis.txt").read().strip() if os.path.exists("relay_fis.txt") else "")
 ZF = [z for z in ("BİM", "A101", "Şok", "Migros", "CarrefourSA", "Tarım Kredi", "Hakmar", *EK) if any(p["m"] == z for p in D["products"])]
 if FIS:
@@ -309,7 +310,11 @@ if FIS:
     _ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Fiş analizi", "url": SITE + "/fis/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Market fişini yapay zeka ile okur, aynı alışverişin diğer marketlerdeki tutarını gösterir."}
     import hashlib
     _s = lambda h: re.sub(r'src="/assets/(\w+)\.js"', lambda m: f'src="/assets/{m[1]}.js?v={hashlib.md5(open(f"assets/{m[1]}.js", "rb").read()).hexdigest()[:8]}"', h)
-    urls.append(page("/fis/", "Yapay zeka ile fiş analizi: hangi market ucuz? | Enflasyonmetre", "Market fişini yükle, yapay zeka okusun. Aynı alışverişin BİM, A101, Şok, Migros ve diğer marketlerdeki tutarını gör, harcamanı takip et.", _s(open("fis.html", encoding="utf-8").read()).replace("__RELAY__", RL).replace("__MARKET__", _z).replace("__DEVAM__", "1" if os.path.exists("devam_acik.txt") else "0").replace("__RESIM__", '<label class="rz"><input type="checkbox" id="frz"><span>Fiş fotoğrafımın, okumayı iyileştirmek için saklanmasına izin veriyorum (isteğe bağlı).</span></label>' if os.path.exists("resim_acik.txt") else "") + faq_html(_q), extra_ld=[faq_ld(_q), _ld]))
+    urls.append(page("/fis/", "Yapay zeka ile fiş analizi: hangi market ucuz? | Enflasyonmetre", "Market fişini yükle, yapay zeka okusun. Aynı alışverişin BİM, A101, Şok, Migros ve diğer marketlerdeki tutarını gör, harcamanı takip et.", _s(open("fis.html", encoding="utf-8").read()).replace("__RELAY__", RL).replace("__MARKET__", _z).replace("__DEVAM__", "1" if os.path.exists("devam_acik.txt") else "0").replace("__YAYIN__", "1" if YAYIN else "0").replace("__RESIM__", '<label class="rz"><input type="checkbox" id="frz"><span>Fiş fotoğrafımın, okumayı iyileştirmek için saklanmasına izin veriyorum (isteğe bağlı).</span></label>' if os.path.exists("resim_acik.txt") else "") + faq_html(_q), extra_ld=[faq_ld(_q), _ld]))
+    if YAYIN:
+        urls.append(page("/fisler/", "Yayınlanan market fişleri: kim nerede ne ödedi? | Enflasyonmetre", "Okurların yayınladığı gerçek market fişleri: ne aldılar, kaça aldılar, başka markette kaça gelirdi? Sen de fişini yayınla, yorum yap.", _s(open("fisler.html", encoding="utf-8").read()).replace("__RELAY__", RL)))
+        os.makedirs("yonetim", exist_ok=True)   # onay ekranı: istatistik kodu yok, anahtar adres çubuğundan hemen silinir
+        open("yonetim/index.html", "w", encoding="utf-8").write(_s('''<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Onay ekranı</title><link rel="stylesheet" href="/assets/style.css"></head><body><main><div class="wrap"><h1>Onay ekranı</h1><div id="yn"><p>Yükleniyor...</p></div></div></main><script src="/assets/fisler.js"></script><script src="/assets/yonetim.js"></script><script>yonetimKur("__RELAY__")</script></body></html>''').replace("__RELAY__", RL))
     page("/hesabim/", "Fişlerim ve harcamalarım | Enflasyonmetre", "Kaydettiğin fişler, harcama trendin, en çok aldıkların ve fiyat uyarıların.", _s(open("hesabim.html", encoding="utf-8").read()).replace("__RELAY__", RL))
     _h = open("hesabim/index.html", encoding="utf-8").read(); open("hesabim/index.html", "w", encoding="utf-8").write(_h.replace("index,follow,max-image-preview:large", "noindex", 1))   # kişisel sayfa
 else:
@@ -362,6 +367,7 @@ for p in D["products"]:
     if p["m"] not in x["f"] or p["p"] < x["f"][p["m"]][1]: x["f"][p["m"]] = [p["m"], p["p"], round(p.get("u") or 0, 2), p.get("un") or ""]
 print("fişlerden", zincir.fislerden(FU), "fiyat")
 json.dump({"d": LAST, "u": [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted(x["f"].values(), key=lambda f: f[1]), x["b"], *([x["fis"]] if x.get("fis") else [])] for x in FU.values()]}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"d": LAST, "u": zincir.ekliste(D, LAST, FU)}, open("ek.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 def onceki(p): return p["p"] / (1 + p["ch"] / 100)
 dg = [p for p in D["products"] if p["id"].startswith("mf:") and p.get("ch") and p.get("st") == "olcum" and p.get("fd") == LAST and p.get("img") and abs(p["ch"]) < 70]
 def sec(a, n):

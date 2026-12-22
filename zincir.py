@@ -73,7 +73,7 @@ def fislerden(FU, yol="fisler.json"):
         if c: ad[c].add(k)
     en = {}
     for o in O if isinstance(O, list) else []:
-        try: urun, market, tarih, birim, adet = o
+        try: urun, market, tarih, birim = o[:4]
         except Exception: continue
         s = " " + str(market).translate(TR).lower() + " "
         m = next((b for a, b in BILINEN if a in s), None); c = coz(str(urun))
@@ -83,3 +83,38 @@ def fislerden(FU, yol="fisler.json"):
         if (k, m) not in en or tarih > en[(k, m)][2]: en[(k, m)] = [m, round(float(birim), 2), tarih]
     for (k, _), v in en.items(): FU[k].setdefault("fis", []).append(v)
     return len(en)
+
+# Tek zincirde bulunan geniş ürün listesi (fiş eşleştirme ve fiyat arama için) + fişlerden öğrenilen ürünler
+KISA = [(r"^(Etc|ETC)\.\s*((Srt|Ksp|SB\.TAT|Ktl)\.?)?\s*", ""), (r"\bM\.\s*Suyu\b", "Meyve Suyu"), (r"\bDnk\.?\s*", "Dondurulmuş "), (r"\bUnm\.?\s*", "Unlu Mamul "), (r"\b(Imp|Inh)\.?\s+", ""), (r"\bTvk\b\.?", "Tavuk"), (r"\bPkt\b", "Paket"), (r"(?<![\d.])1/1\b", "1 Lt"), (r"(?<![\d.])1/2\b", "500 Ml"), (r"\s+", " ")]
+def ekliste(D, LAST, FU, yol="fisler.json"):
+    var = {coz(x["n"]) for x in FU.values()}; O = []; gun = datetime.date.fromisoformat
+    for y in sorted(glob.glob("veri/zincir-*.json")):
+        z = json.load(open(y, encoding="utf-8"))
+        if abs((gun(z["d"]) - gun(LAST)).days) > 1: continue
+        G = defaultdict(list); R = {}
+        for x in z["u"].values():
+            n = x[0].strip()
+            for a, b in KISA: n = re.sub(a, b, n)
+            n = n.strip(" .*"); r = x[2]
+            if r == "Manav" and not re.search(r"\d|adet|demet|paket|pkt|kavanoz", n, re.I): n = re.sub(r"\s*\bkg\b\.?", "", n, flags=re.I).strip() + " 1 Kg"
+            elif re.search(r"\bkg\b\.?$", n, re.I) and not re.search(r"\d\s*kg\b\.?$", n, re.I): n = re.sub(r"\s*\bkg\b\.?$", " 1 Kg", n, flags=re.I)
+            if len(n) < 4 or (coz(n) and coz(n) in var): continue
+            G[n].append(x[1]); R[n] = r
+        for n, f in G.items(): f.sort(); O.append([n, R[n], "", [[z["ad"], f[len(f) // 2], 0, ""]], ""])
+    # fişlerden öğrenme: listede olmayan ürün en az 3 ayrı fişte görülürse eklenir
+    try: F = json.load(open(yol, encoding="utf-8"))
+    except Exception: F = []
+    H = defaultdict(list); bil = var | {coz(o[0]) for o in O}
+    for o in F if isinstance(F, list) else []:
+        try: urun, market, tarih, birim = o[:4]; tur = o[5] if len(o) > 5 else ""
+        except Exception: continue
+        s = " " + str(market).translate(TR).lower() + " "; m = next((b for a, b in BILINEN if a in s), None); c = coz(str(urun))
+        if m and c and c not in bil and len(c[1]) >= 2 and birim > 0: H[c].append((str(tarih), m, float(birim), str(urun), str(tur)))
+    ogr = 0
+    for c, L in H.items():
+        if len({(t, m) for t, m, *_ in L}) < 3: continue
+        L.sort(); en = {}
+        for t, m, b, u, tu in L: en[m] = [m, round(b, 2), 0, ""]
+        O.append([L[-1][3], (L[-1][4] or "Fişlerden").capitalize(), "", sorted(en.values(), key=lambda f: f[1]), ""]); ogr += 1
+    print("geniş liste", len(O), "ürün, fişlerden öğrenilen", ogr)
+    return O

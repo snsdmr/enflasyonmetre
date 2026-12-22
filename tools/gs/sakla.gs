@@ -36,6 +36,7 @@ function fisSakla_(q, v, sapma) {
 function fisUnut_(q) {
   if (!KIMLIK.test(String(q.id || ''))) return fisJson_({ hata: 'istek' });
   CacheService.getScriptCache().remove('fis_' + q.id);
+  yayinKaldir_(q);
   var k = LockService.getScriptLock(); k.waitLock(15000);
   try {
     [['okunan', 7], ['fiyat', 0]].forEach(function (x) {

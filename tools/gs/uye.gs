@@ -5,6 +5,8 @@ function api_(q) {
   if (q.action === 'fis') return fisIstek_(q);
   if (q.action === 'fisSonuc') return fisSonuc_(q);
   if (q.action === 'fisUnut') return fisUnut_(q);
+  var Y = { yayinla: yayinla_, yayinKaldir: yayinKaldir_, yorum: yorumYaz_, yonetim: yonetim_ };
+  if (Object.prototype.hasOwnProperty.call(Y, q.action)) { try { return fisJson_(Y[q.action](q)); } catch (e) { console.log('yayin ' + e); return fisJson_({ hata: 'sunucu' }); } }
   var F = { kayit: uyeKayit_, giris: uyeGiris_, cikis: uyeCikis_, fisKaydet: uyeFis_, fislerim: uyeFisler_, fisSil: uyeFisSil_, uyari: uyeUyari_, hesapSil: uyeSil_ };
   if (!Object.prototype.hasOwnProperty.call(F, q.action)) return fisJson_({ hata: 'istek' });
   if (!PropertiesService.getScriptProperties().getProperty('UYE_TABLO')) return fisJson_({ hata: 'kapali' });
