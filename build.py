@@ -2,6 +2,7 @@
 """data.json'dan statik, SEO uyumlu sayfalar üretir. GitHub Actions her gün çalıştırır."""
 import json, os, re, html, shutil
 from collections import defaultdict
+from gecmis import satirlar
 from tasarim import PIC, GRUP_PIC, FILE, SEPET_PIC, FONT, nav, ust
 
 SITE = "https://enflasyonmetre.online"
@@ -261,9 +262,10 @@ for ad, kalem, inc, exc, q in SEPET:
     if len({p["m"] for p in o}) >= 2:
         sepet.append({"k": ad, "q": q, "s": [{"n": p["n"], "m": p["m"], "p": p["p"], "b": round(p["p"] / p["u"], 4)} for p in o]})
 if len(sepet) >= 12:
-    tpl = open("sepet.html", encoding="utf-8").read().replace("/*VERI*/[]", json.dumps(sepet, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
-    tpl += f"<p class='foot'>{tr_date(LAST)} fiyatlarıdır; İstanbul Kadıköy çevresindeki şubelerden alınır. Paketler tam olarak hesaplanır, bu yüzden bazı ürünler bir aydan uzun yetebilir. Miktarlar ortalama tüketime göredir, almadan önce raf fiyatını kontrol et.</p>"
-    urls.append(page("/sepet/", "Otomatik market sepeti: en ucuz alışveriş listesi | Enflasyonmetre", f"Kişi sayısını yaz, {len(sepet)} temel ürünlük aylık sepetini en ucuz marketlerden otomatik oluşturalım. Tek market, iki market ve en ucuz sepet seçenekleri.", tpl))
+    gec, gec_ay = satirlar(LAST)
+    tpl = open("sepet.html", encoding="utf-8").read().replace("/*VERI*/[]", json.dumps(sepet, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")).replace("/*GECMIS*/[]", json.dumps(gec, ensure_ascii=False))
+    tpl += f"<p class='foot'>{tr_date(LAST)} fiyatlarıdır; İstanbul Kadıköy çevresindeki şubelerden alınır. Paketler tam olarak hesaplanır, bu yüzden bazı ürünler bir aydan uzun yetebilir. Miktarlar ortalama tüketime göredir, almadan önce raf fiyatını kontrol et.<br>Geçmiş tutarlar tahmindir: bugünkü sepet, TÜİK'in gıda ve alkolsüz içecekler endeksindeki değişimle geriye götürülür; son açıklanan ay {gec_ay}. O günün raf fiyatları değildir. Kişi başı miktarlarda TÜRK-İŞ'in kadın, erkek ve çocuk için ayrı hesapladığı gıda tutarlarının oranı kullanılır.</p>"
+    urls.append(page("/sepet/", "Otomatik market sepeti: en ucuz alışveriş listesi | Enflasyonmetre", f"Kadın, erkek ve çocuk sayısını yaz, {len(sepet)} ürünlük aylık sepetini en ucuz marketlerden kuralım. Aynı sepet geçen ay ve geçen yıl kaç paraydı, gör.", tpl))
 
 # fiyat arama
 urls.append(page("/fiyatlar/", f"Hangi ürün hangi markette kaça? {tr_date(LAST)} | Enflasyonmetre", "Ürün adını yaz, BİM, A101, Şok, Migros, CarrefourSA, Tarım Kredi ve Hakmar fiyatlarını yan yana gör.", open("fiyatlar.html", encoding="utf-8").read()))
