@@ -91,7 +91,7 @@ for d, ty, pn, on, br, q, u, cat, tags, price, per, disc, st, city, disp, code i
         PI[pk] = len(prods); b = br.split(",")[0].strip()[:40]
         prods.append({"n": n, "b": "" if b.lower() in n.lower() else b, "z": sz, "t": [t.split(":")[-1].lower() for t in tags], "c": cat.split(":")[-1], "per": per, "raw": raw + " " + (on or "")})
     k = (PI[pk], SI[sk])
-    if k not in off: off[k] = [round(price, 2), d, 1 if disc else 0]
+    if k not in off: off[k] = [round(price * (LB / 1000 if per == 'KILOGRAM' else 1), 2), d, 1 if disc else 0]
 by = defaultdict(list)
 for (p, s), o in off.items(): by[p].append((s, o))
 # staples: price in the unit that the national average uses
@@ -103,7 +103,7 @@ for i, p in enumerate(prods):
         ok = (re.search(yes, txt) or p["c"] in tg) and not re.search(no, txt)
         if not ok: continue
         for s, o in by[i]:
-            if p["per"] == "KILOGRAM": up = o[0] * amt / 1000 if kind == "g" else None
+            if p["per"] == "KILOGRAM": up = o[0] * amt / LB if kind == "g" else None
             elif p["per"] == "UNIT" or not p["z"] or p["z"][0] != kind or p["z"][1] < MIN.get(k, 0): up = None
             else: up = o[0] / p["z"][1] * amt
             if up and lo <= up <= hi: best[k].append([round(up, 2), i, s])
@@ -134,7 +134,7 @@ def sz(z):
     if k == "pc": return f"{v:g} ct"
     if k == "g": return f"{v / LB:.3g} lb" if v >= LB else f"{v / LB * 16:.3g} oz"
     return f"{v / 3785.41:.3g} gal" if v >= 1800 else f"{v / FO:.3g} fl oz"
-P = [[p["n"], p["b"], "per kg" if p["per"] == "KILOGRAM" else "each" if p["per"] == "UNIT" else "" if SIZE.search(p["n"]) else sz(p["z"]), [[s, *o] for s, o in sorted(by[i], key=lambda x: x[1][0])]] for i, p in enumerate(prods)]
+P = [[p["n"], p["b"], "per lb" if p["per"] == "KILOGRAM" else "each" if p["per"] == "UNIT" else "" if SIZE.search(p["n"]) else sz(p["z"]), [[s, *o] for s, o in sorted(by[i], key=lambda x: x[1][0])]] for i, p in enumerate(prods)]
 if len(P) < 2000: raise SystemExit(f"too few products: {len(P)}")
 last = max(r[0] for r in R)
 os.makedirs("us", exist_ok=True)
