@@ -79,7 +79,7 @@ def alt():
     K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
          ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/")) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"))),
          ("Enflasyon", (("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
-         ("Site", (("Hakkında", "/hakkinda/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("İletişim", "/iletisim/"))))
+         ("Site", (("Hakkında", "/hakkinda/"), ("Detaylı panel", "/panel/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("İletişim", "/iletisim/"))))
     return '<div class="altl">' + "".join(f"<div><b>{b}</b>" + "".join(f'<a href="{u}">{t}</a>' for t, u in L) + "</div>" for b, L in K) + "</div>"
 
 def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None):
@@ -292,7 +292,8 @@ if len(sepet) >= 12:
 urls.append(page("/fiyatlar/", f"Hangi ürün hangi markette kaça? {tr_date(LAST)} | Enflasyonmetre", "Ürün adını yaz, BİM, A101, Şok, Migros, CarrefourSA, Tarım Kredi ve Hakmar fiyatlarını yan yana gör.", open("fiyatlar.html", encoding="utf-8").read()))
 
 # fiş okuma ve üye sayfası (fis_acik.txt varsa yayında)
-GIZ_FIS = """<h2>Fiş okuma</h2><p>Yüklediğin fiş fotoğrafı okunmak üzere Google Gemini veya Mistral servisine gönderilir. Bu servislerin ücretsiz sürümleri gelen görselleri ürünlerini geliştirmek için kullanabilir. Fotoğrafı saklamayız. Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz.</p>
+GIZ_FIS = """<h2>Fiş okuma</h2><p>Yüklediğin fiş fotoğrafı okunmak üzere Google Gemini veya Mistral servisine gönderilir. Bu servislerin ücretsiz sürümleri gelen görselleri ürünlerini geliştirmek için kullanabilir. @@RES@@ Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz.</p>
+<p>Fişteki market, tarih, ürün, adet ve fiyat bilgisi, üyelik bilgilerinle eşleştirilmeden saklanır ve sitede "fişlerden gelen fiyat" olarak gösterilebilir. Fiş analizi sayfasındaki "Son fişlerin" bölümünden fişi silersen bu kayıt da silinir. Son fişlerin kendi tarayıcında saklanır. Sayfadan çıkarsan sonucu bulabilmen için sunucuda 6 saat bekletilir.</p>
 <h2>Üyelik</h2><p>Üye olursan adın, soyadın, e-posta adresin, şehrin, verirsen telefon numaran ve kaydettiğin fişlerin ürün, tutar, market ve tarih bilgileri saklanır. Bu bilgiler hesabını açmak ve sana harcama analizi göstermek için kullanılır, üçüncü kişilere satılmaz. Kayıtlar Google altyapısında, yurt dışındaki sunucularda tutulabilir. Şifren okunabilir biçimde saklanmaz. Hesabım sayfasından tek tek fişlerini veya hesabının tamamını silebilirsin. Silinen hesabın bilgileri hemen kaldırılır.</p>
 """
 FIS = os.path.exists("fis_acik.txt")
@@ -303,11 +304,13 @@ if FIS:
     _q = [("Market fişi yapay zeka ile nasıl okunur?", "Fişin fotoğrafını çekip yüklersin. Yapay zeka kısaltılmış ürün adlarını açar, adet ve tutarları ayırır. Ardından ürünler günlük market fiyatlarıyla karşılaştırılır."),
           ("Fiş analizi ücretli mi?", "Hayır, ücretsizdir. Fişi analiz etmek için üyelik gerekmez. Fişlerini kaydetmek ve harcama geçmişini görmek için ücretsiz üye olman yeterli."),
           ("Hangi marketlerin fişini yükleyebilirim?", f"Her marketin fişini yükleyebilirsin. Karşılaştırma {_z} fiyatlarıyla yapılır."),
-          ("Fiş fotoğrafım saklanıyor mu?", "Fotoğrafı biz saklamayız. Fotoğraf okunması için Google Gemini veya Mistral servisine gönderilir ve bu servisler görseli ürünlerini geliştirmek için kullanabilir. Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz."),
-          ("Sonuç neden fişteki toplamla aynı değil?", "Yalnızca listemizde bulunan ürünler hesaba katılır. Fiyatlar bugüne ve İstanbul Kadıköy çevresindeki şubelere aittir, kendi şubende farklı olabilir.")]
+          ("Fiş fotoğrafım saklanıyor mu?", ("Yalnızca saklama kutusunu işaretlersen saklarız. " if os.path.exists("resim_acik.txt") else "Fotoğrafı biz saklamayız. ") + "Fişteki market, tarih, ürün ve fiyatlar kim olduğun yazılmadan saklanır. Fotoğraf okunması için Google Gemini veya Mistral servisine gönderilir ve bu servisler görseli ürünlerini geliştirmek için kullanabilir. Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz."),
+          ("Sonuç neden fişteki toplamla aynı değil?", "Aynısı ya da muadili listemizde bulunan ürünler hesaba katılır. Fiyatlar bugüne ve İstanbul Kadıköy çevresindeki şubelere aittir, kendi şubende farklı olabilir.")]
     _ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Fiş analizi", "url": SITE + "/fis/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Market fişini yapay zeka ile okur, aynı alışverişin diğer marketlerdeki tutarını gösterir."}
-    urls.append(page("/fis/", "Yapay zeka ile fiş analizi: hangi market ucuz? | Enflasyonmetre", "Market fişini yükle, yapay zeka okusun. Aynı alışverişin BİM, A101, Şok, Migros ve diğer marketlerdeki tutarını gör, harcamanı takip et.", open("fis.html", encoding="utf-8").read().replace("__RELAY__", RL).replace("__MARKET__", _z) + faq_html(_q), extra_ld=[faq_ld(_q), _ld]))
-    page("/hesabim/", "Fişlerim ve harcamalarım | Enflasyonmetre", "Kaydettiğin fişler, harcama trendin, en çok aldıkların ve fiyat uyarıların.", open("hesabim.html", encoding="utf-8").read().replace("__RELAY__", RL))
+    import hashlib
+    _s = lambda h: re.sub(r'src="/assets/(\w+)\.js"', lambda m: f'src="/assets/{m[1]}.js?v={hashlib.md5(open(f"assets/{m[1]}.js", "rb").read()).hexdigest()[:8]}"', h)
+    urls.append(page("/fis/", "Yapay zeka ile fiş analizi: hangi market ucuz? | Enflasyonmetre", "Market fişini yükle, yapay zeka okusun. Aynı alışverişin BİM, A101, Şok, Migros ve diğer marketlerdeki tutarını gör, harcamanı takip et.", _s(open("fis.html", encoding="utf-8").read()).replace("__RELAY__", RL).replace("__MARKET__", _z).replace("__DEVAM__", "1" if os.path.exists("devam_acik.txt") else "0").replace("__RESIM__", '<label class="rz"><input type="checkbox" id="frz"><span>Fiş fotoğrafımın, okumayı iyileştirmek için saklanmasına izin veriyorum (isteğe bağlı).</span></label>' if os.path.exists("resim_acik.txt") else "") + faq_html(_q), extra_ld=[faq_ld(_q), _ld]))
+    page("/hesabim/", "Fişlerim ve harcamalarım | Enflasyonmetre", "Kaydettiğin fişler, harcama trendin, en çok aldıkların ve fiyat uyarıların.", _s(open("hesabim.html", encoding="utf-8").read()).replace("__RELAY__", RL))
     _h = open("hesabim/index.html", encoding="utf-8").read(); open("hesabim/index.html", "w", encoding="utf-8").write(_h.replace("index,follow,max-image-preview:large", "noindex", 1))   # kişisel sayfa
 else:
     for d in ("fis", "hesabim"): shutil.rmtree(d, ignore_errors=True)
@@ -328,7 +331,7 @@ urls.append(page("/gizlilik/", "Gizlilik ve çerezler | Enflasyonmetre", "Enflas
 <h2>İletişim formu</h2><p>Forma yazdığın ad, e-posta ve mesaj yalnızca sana yanıt vermek için kullanılır.</p>
 @@FIS@@<h2>Reklamlar</h2><p>Site, reklam göstermek için Google AdSense kodu kullanır. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="nofollow">Google Reklam Ayarları</a> sayfasından, diğer satıcılarınkini <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a> adresinden kapatabilirsin. Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google iş ortağı sitelerden gelen bilgileri nasıl kullanır</a>.</p>
 <h2>Çerezleri kapatmak</h2><p>Çerezleri tarayıcı ayarlarından silebilir veya engelleyebilirsin. Google Analytics için <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">Google'ın devre dışı bırakma eklentisi</a> de kullanılabilir.</p>
-<h2>Soruların için</h2><p><a href="/iletisim/">İletişim formundan</a> yazabilirsin.</p>""".replace("@@FIS@@", GIZ_FIS if FIS else "")))
+<h2>Soruların için</h2><p><a href="/iletisim/">İletişim formundan</a> yazabilirsin.</p>""".replace("@@FIS@@", GIZ_FIS if FIS else "").replace("@@RES@@", "Fotoğrafı yalnızca saklama kutusunu işaretlersen, okumayı iyileştirmek için özel bir klasörde saklarız." if os.path.exists("resim_acik.txt") else "Fotoğrafı saklamayız.")))
 
 # iletişim sayfası
 RELAY = open("relay.txt").read().strip() if os.path.exists("relay.txt") else ""
@@ -357,7 +360,8 @@ for p in D["products"]:
     x = FU.setdefault(p["id"].split("|")[0], {"n": p["n"], "i": p["i"], "r": "", "f": {}, "b": "" if p.get("b") in (None, "Markasız") else p["b"]})
     if p.get("img") and not x["r"]: x["r"] = p["img"]
     if p["m"] not in x["f"] or p["p"] < x["f"][p["m"]][1]: x["f"][p["m"]] = [p["m"], p["p"], round(p.get("u") or 0, 2), p.get("un") or ""]
-json.dump({"d": LAST, "u": [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted(x["f"].values(), key=lambda f: f[1]), x["b"]] for x in FU.values()]}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("fişlerden", zincir.fislerden(FU), "fiyat")
+json.dump({"d": LAST, "u": [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted(x["f"].values(), key=lambda f: f[1]), x["b"], *([x["fis"]] if x.get("fis") else [])] for x in FU.values()]}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 def onceki(p): return p["p"] / (1 + p["ch"] / 100)
 dg = [p for p in D["products"] if p["id"].startswith("mf:") and p.get("ch") and p.get("st") == "olcum" and p.get("fd") == LAST and p.get("img") and abs(p["ch"]) < 70]
 def sec(a, n):
@@ -480,6 +484,7 @@ home = f"""<div class="hero"><div><div class="l"><h1>Bugün ne ucuzladı, ne pah
 home += '<div class="band"><div>' + "".join(f"<div><b>{a}</b>{b}</div>" for a, b in band) + '</div></div><div class="wrap">'
 if ucuz: home += "<h2>Bugün ucuzlayanlar</h2><div class='kart'>" + "".join(kr(p) for p in ucuz) + "</div>"
 if zam: home += "<h2>Bugün pahalananlar</h2><div class='kart'>" + "".join(kr(p, "zam") for p in zam) + "</div>"
+if FIS: home += f'''<div class="afis fa_">{PIC["defter"]}<div><h2>Fişini yükle, nerede ucuz görelim</h2><p>Yapay zeka market fişini okusun, aynı alışverişin hangi markette kaça geleceğini gösterelim. Üye olursan fişlerini saklar, harcamanı takip ederiz.</p><p class="fisy"><a class="btn" href="/fis/">Fişini analiz et</a><a class="btn ik" href="/hesabim/#uye">Ücretsiz üye ol</a></p></div></div>'''
 home += f'<div class="afis">{SEPET_PIC}<div><h2>En ucuz sepetini biz kuralım</h2><p>Kaç kişi olduğunuzu yaz. Temel ihtiyaçları en ucuz marketlere bölüp hangi ürünü nereden alacağını gösterelim.</p><a class="btn" href="/sepet/">Sepeti oluştur</a></div></div>'
 if len(LV) > 1:
     home += "<h2>Aynı ürünler hangi markette daha ucuz?</h2><p>100, zincirlerin ortalamasıdır. Küçük sayı daha ucuz demektir. Çubuklar farkı göstermek için büyütülmüştür.</p><div class='brs'>" + "".join(f"<a href='/market/{slug(x['m'])}/'><span>{E(x['m'])}</span><i style='width:{max(24, (x['v'] - mn + (mx - mn) * .7) / ((mx - mn) * 1.7) * 100):.0f}%'>{fmt(x['v'], 1)}</i></a>" for x in LV) + "</div>"

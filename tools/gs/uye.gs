@@ -76,7 +76,7 @@ function uyeCikis_(q) { var k = uyeKim_(q); if (k) k.s.getRange(k.n, 10).setValu
 function uyeFis_(q) {
   var k = uyeKim_(q); if (!k) return { hata: 'oturum' };
   var f = q.fis || {}, say = function (x) { x = +x; return isFinite(x) && x > 0 && x < 1e7 ? Math.round(x * 1000) / 1000 : 0; };
-  var u = (Array.isArray(f.u) ? f.u : []).slice(0, 120).filter(Array.isArray).map(function (x) { return [String(x[0] || '').slice(0, 120), say(x[1]) || 1, x[2] ? 1 : 0, say(x[3]), String(x[4] || '').slice(0, 140)]; }).filter(function (x) { return x[0]; });
+  var u = (Array.isArray(f.u) ? f.u : []).slice(0, 120).filter(Array.isArray).map(function (x) { return [String(x[0] || '').slice(0, 120), say(x[1]) || 1, x[2] ? 1 : 0, say(x[3]), String(x[4] || '').slice(0, 140), String(x[5] || '').slice(0, 60)]; }).filter(function (x) { return x[0]; });
   if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(f.tarih)) || !say(f.toplam)) return { hata: 'eksik' };
   var s = uyeTablo_('fis'), n = uyeSatir_(s).filter(function (r) { return r[1] === k.id; }).length, j = JSON.stringify(u);
   if (n >= FIS_SINIR || j.length > 45000) return { hata: 'sinir' };

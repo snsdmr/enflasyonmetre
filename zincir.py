@@ -61,3 +61,25 @@ def ekle(D, LAST):
         if n >= 20: zincir.append(z["ad"])
         else: D["products"] = [p for p in D["products"] if p["m"] != z["ad"]]
     return zincir
+
+# Fişlerden gelen gerçek fiyatlar: yalnızca bilinen zincirler ve birebir eşleşen ürünler. Karşılaştırma ve endekse karışmaz.
+BILINEN = [("bim", "BİM"), ("a101", "A101"), ("a 101", "A101"), ("yeni magazacilik", "A101"), ("sok market", "Şok"), ("migros", "Migros"), ("carrefour", "CarrefourSA"), ("tarim kredi", "Tarım Kredi"), ("hakmar", "Hakmar"), ("happy", "Happy Center"), ("mopas", "Mopaş"), ("anpa", "Anpa Gross"), ("cagri", "Çağrı"), ("gurmar", "Gürmar"), ("bizim toptan", "Bizim Toptan"), ("onur market", "Onur"), ("file market", "File"), ("metro gross", "Metro"), ("showmar", "Showmar"), ("groseri", "Groseri"), ("yunus market", "Yunus"), ("sariyer market", "Sarıyer Market"), ("altunbilekler", "Altunbilekler"), ("ozhan", "Özhan"), ("pehlivanoglu", "Pehlivanoğlu")]
+def fislerden(FU, yol="fisler.json"):
+    try: O = json.load(open(yol, encoding="utf-8"))
+    except Exception: return 0
+    ad = defaultdict(set)
+    for k, x in FU.items():
+        c = coz(x["n"])
+        if c: ad[c].add(k)
+    en = {}
+    for o in O if isinstance(O, list) else []:
+        try: urun, market, tarih, birim, adet = o
+        except Exception: continue
+        s = " " + str(market).translate(TR).lower() + " "
+        m = next((b for a, b in BILINEN if a in s), None); c = coz(str(urun))
+        if not m or c not in ad or len(ad[c]) != 1 or not re.fullmatch(r"20\d\d-\d\d-\d\d", str(tarih)): continue
+        k = next(iter(ad[c])); f = sorted(v[1] for v in FU[k]["f"].values())
+        if not f or not .6 <= birim / f[len(f) // 2] <= 1.6: continue      # yanlış okuma ya da uydurma fiş
+        if (k, m) not in en or tarih > en[(k, m)][2]: en[(k, m)] = [m, round(float(birim), 2), tarih]
+    for (k, _), v in en.items(): FU[k].setdefault("fis", []).append(v)
+    return len(en)

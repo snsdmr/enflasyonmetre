@@ -17,6 +17,9 @@ jobs:
         run: |
           curl -sL --retry 3 -m 120 "https://script.google.com/macros/s/AKfycbwtE1Wdswao6Ocg3sVyHgCO_P4V5uXCJA--wT22V-QGX3hn8cM_am4tcvEFZjuiKzIf-Q/exec?format=json" -o data.json.new
           python3 -c "import json;json.load(open('data.json.new'))" && mv data.json.new data.json
+      - name: Fislerden gelen anonim fiyatlar
+        continue-on-error: true
+        run: curl -sL --retry 2 -m 90 "$(cat relay_fis.txt)?f=fiyat" -o fisler.json
       - name: Sayfalari uret
         run: |
           python3 build.py

@@ -32,12 +32,15 @@ FILE = f'''<svg viewBox="0 0 520 430" aria-hidden="true"><ellipse cx="260" cy="4
 <path d="M120 196h282v20H120z" fill="{R}"/>
 <path d="M418 316h62l-8 22c10 16 9 42-3 60h-40c-12-18-13-44-3-60z" fill="{W}" fill-opacity=".6"/><path d="M426 344h46c7 16 5 36-5 50h-36c-10-14-12-34-5-50z" fill="#b3261e"/><path d="M400 396h98v9h-98z" fill="{Y}"/><path d="M436 300c-8-11 8-17 0-30M460 300c-8-11 8-17 0-30" fill="none" stroke="{W}" stroke-width="6" stroke-linecap="round"/></svg>'''
 SEPET_PIC = f'<svg viewBox="0 0 230 150" aria-hidden="true"><path d="M50 60C50 10 180 10 180 60" fill="none" stroke="{R}" stroke-width="9"/><circle cx="76" cy="58" r="19" fill="{R}"/><circle cx="114" cy="52" r="20" fill="{G}"/><circle cx="152" cy="58" r="18" fill="#ff9d2e"/><path d="M14 66h202l-20 80H34z" fill="{K}"/><path d="M8 58h214v17H8z" fill="{T}"/><path d="M62 88v46M96 88v46M134 88v46M168 88v46" stroke="{W}" stroke-width="6" stroke-linecap="round"/></svg>'
-NAV = [("Ana sayfa", "/"), ("Fiyat ara", "/fiyatlar/"), ("Sepet", "/sepet/"), *((("Fiş analizi", "/fis/"),) if __import__("os").path.exists("fis_acik.txt") else ()), ("Marketler", "/market/"), ("Akaryakıt", "/akaryakit/"), ("Ürünler", "/urunler/"), ("Gruplar", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Detaylı panel", "/panel/")]
+NAV = [("Ana sayfa", "/"), ("Fiyat ara", "/fiyatlar/"), ("Sepet", "/sepet/"), *((("Fiş analizi", "/fis/"),) if __import__("os").path.exists("fis_acik.txt") else ()), ("Marketler", "/market/"), ("Akaryakıt", "/akaryakit/"), ("Ürünler", "/urunler/"), ("Senin enflasyonun", "/sosyal/")]
+UYE = __import__("os").path.exists("fis_acik.txt")
+# Üye girişi yapılmışsa düğmeler "Fişlerim" olur
+HESAP = '<div class="hs"><a href="/hesabim/#giris">Giriş yap</a><a class="ub" href="/hesabim/#uye">Üye ol</a></div><script>try{if(JSON.parse(localStorage.getItem("uye")))document.querySelector(".hs").innerHTML=\'<a class="ub" href="/hesabim/">Fişlerim</a>\';if(' + ("1" if __import__("os").path.exists("devam_acik.txt") else "0") + '&&localStorage.getItem("fisBekle")&&!/^\\/(fis|hesabim)\\//.test(location.pathname)){const s=document.createElement("script");s.src="/assets/bildir.js";s.onload=()=>{window.fisDevam=1;fisDepo.izle("' + open("relay_fis.txt").read().strip() + '")};document.head.appendChild(s)}}catch(_){}</script>' if UYE else ""
 def nav(path):
     kok = {"/urun/": "/urunler/", "/grup/": "/gruplar/"}
     ak = next((v for k, v in kok.items() if path.startswith(k)), path)
     on = lambda u: u == ak if u == "/" else ak.startswith(u)
-    return '<header><div><a class="logo" href="/">Enflasyonmetre</a><nav aria-label="Bölümler">' + "".join(f'<a href="{u}"{" aria-current=page" if on(u) else ""}>{t}</a>' for t, u in NAV) + "</nav></div></header>"
+    return '<header><div><a class="logo" href="/">Enflasyonmetre</a><nav aria-label="Bölümler">' + "".join(f'<a href="{u}"{" aria-current=page" if on(u) else ""}>{t}</a>' for t, u in NAV) + "</nav>" + HESAP + "</div></header>"
 FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">'
 def ust(path, grup=None):
     """Sayfa başlığının rengi ve çizimi."""
