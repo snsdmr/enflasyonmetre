@@ -67,7 +67,7 @@ def page(path, title, desc, body, crumbs=(), extra_ld=()):
 <link rel="canonical" href="{url}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Enflasyonmetre"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{more}
 {SNIP}</head><body>
-<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">Enflasyonmetre</a><nav><a href="/">Canlı panel</a><a href="/urunler/">Ürünler</a><a href="/akaryakit/">Akaryakıt</a><a href="/market/">Marketler</a><a href="/gruplar/">Gruplar</a><a href="/sosyal/">Sosyal gruplar</a><a href="/iletisim/">İletişim</a></nav></header>
+<header><a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="26" height="26">Enflasyonmetre</a><nav><a href="/">Canlı panel</a><a href="/urunler/">Ürünler</a><a href="/akaryakit/">Akaryakıt</a><a href="/market/">Marketler</a><a href="/sepet/">Sepet</a><a href="/gruplar/">Gruplar</a><a href="/sosyal/">Sosyal gruplar</a><a href="/iletisim/">İletişim</a></nav></header>
 <main><div class="bc">{bc}</div>{body}
 <p class="foot">Son güncelleme: {tr_date(LAST)}. Endeks bazı: {tr_date(M["base"])} = 100. Veriler her gün 22:00'de otomatik toplanır.<br>Bu site <a href="https://sinandemir.net/" rel="author">Sinan Demir</a> tarafından yapıldı · <a href="https://sinandemir.net/">sinandemir.net</a><br><a href="/metodoloji/">Metodoloji</a> · <a href="/gizlilik/">Gizlilik</a> · <a href="/iletisim/">İletişim</a></p></main>
 </body></html>"""
@@ -237,6 +237,22 @@ if len(LV) > 1:
         body += "<h2>Diğer marketler</h2><p>" + " · ".join(f"<a href='/market/{slug(n)}/'>{E(n)}</a>" for n in names if n != m) + "</p>"
         urls.append(page(f"/market/{slug(m)}/", f"{m} fiyatları {tr_date(LAST)}: hangi ürünler daha ucuz? | Enflasyonmetre", f"{m} güncel fiyatları ve diğer zincirlerle karşılaştırması. Aynı ürünlerde ortalamanın %{fmt(abs(100 - x['v']), 1)} {yon}.", body, [("Marketler", "/market/")]))
 
+# otomatik sepet: (ad, kalem, ürün adında geçmeli, geçmemeli, kişi başı aylık miktar)
+SEPET = [("Domates salçası","Domates salçası","","",.4),("Makarna","Makarna","","",.8),("Pirinç","Pirinç","","",.9),("Bulgur","Bakliyat","bulgur","",.5),("Kırmızı mercimek","Bakliyat","mercimek","yeşil",.4),("Nohut","Bakliyat","nohut","",.3),
+ ("Un","Un","","",.8),("Ayçiçek yağı","Ayçiçek yağı","","",.8),("Şeker","Şeker","","",.6),("Çay","Çay ve kahve","çay","bardak|soğuk|yeşil|bitki|süzen|demlik|poşet",.35),("Süt","Süt","","",4),("Yoğurt","Yoğurt","","laktozsuz|meyveli|çocuk",2.5),
+ ("Beyaz peynir","Peynir","","",.6),("Yumurta","Yumurta","","",20),("Siyah zeytin","Zeytin","","",.35),("Bütün tavuk","Tavuk","","",1.2),("Kuru soğan","Taze sebze","soğan","",1.2),("Elma","Taze meyve","elma","",1.8),
+ ("Çamaşır deterjanı","Deterjan","","",.6),("Tuvalet kağıdı","Tuvalet kağıdı","","",6)]
+def tl_lower(x): return x.replace("I", "ı").replace("İ", "i").lower()
+sepet = []
+for ad, kalem, inc, exc, q in SEPET:
+    o = [p for p in prods.get(kalem, []) if p["id"].startswith("mf:") and p.get("u") and p.get("p") and inc in tl_lower(p["n"]) and not any(x in tl_lower(p["n"]) for x in exc.split("|") if x)]
+    if len({p["m"] for p in o}) >= 2:
+        sepet.append({"k": ad, "q": q, "s": [{"n": p["n"], "m": p["m"], "p": p["p"], "b": round(p["p"] / p["u"], 4)} for p in o]})
+if len(sepet) >= 12:
+    tpl = open("sepet.html", encoding="utf-8").read().replace("/*VERI*/[]", json.dumps(sepet, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
+    tpl += f"<p class='foot'>{tr_date(LAST)} fiyatlarıdır; İstanbul Kadıköy çevresindeki şubelerden alınır. Paketler tam olarak hesaplanır, bu yüzden bazı ürünler bir aydan uzun yetebilir. Miktarlar ortalama tüketime göredir, almadan önce raf fiyatını kontrol et.</p>"
+    urls.append(page("/sepet/", "Otomatik market sepeti: en ucuz alışveriş listesi | Enflasyonmetre", f"Kişi sayısını yaz, {len(sepet)} temel ürünlük aylık sepetini en ucuz marketlerden otomatik oluşturalım. Tek market, iki market ve en ucuz sepet seçenekleri.", tpl))
+
 # metodoloji ve gizlilik
 nfiyat, nurun = len(D["products"]), len({p["id"].split("|")[0] if p["id"].startswith("mf:") else p["id"] for p in D["products"]})
 tam = lambda n: f"{n:,}".replace(",", ".")
@@ -274,7 +290,7 @@ if len(LV) > 1: qa.append(("En ucuz market hangisi?", f"Aynı ürünlerde fiyat 
 summary = (f"<section class='static'><h1>Türkiye için günlük enflasyon endeksi</h1>"
            f"<p>{tr_date(LAST)} itibarıyla genel endeks <b>{fmt(gen['v'])}</b>, günlük değişim {pct(gen['c'])}. "
            f"Market, akaryakıt, enerji, kira ve ulaşım dahil {len(all_items)} kalemin fiyatı her gün otomatik toplanıyor.</p>"
-           f"<p><a href='/urunler/'>Ürün fiyatları</a> · <a href='/market/'>En ucuz market</a> · <a href='/akaryakit/'>İl il akaryakıt</a> · <a href='/gruplar/'>Harcama grupları</a> · <a href='/sosyal/'>Sosyal gruplar</a> · <a href='/metodoloji/'>Metodoloji</a></p>"
+           f"<p><a href='/urunler/'>Ürün fiyatları</a> · <a href='/market/'>En ucuz market</a> · <a href='/sepet/'>Otomatik sepet</a> · <a href='/akaryakit/'>İl il akaryakıt</a> · <a href='/gruplar/'>Harcama grupları</a> · <a href='/sosyal/'>Sosyal gruplar</a> · <a href='/metodoloji/'>Metodoloji</a></p>"
            f"<h2>Harcama gruplarına göre enflasyon</h2><table><tr><th>Grup</th><th>Endeks</th><th>Günlük</th></tr>{gt}</table>"
            + ("<h2>Günün en çok değişen kalemleri</h2><table><tr><th>Kalem</th><th>Endeks</th><th>Günlük</th></tr>" + "".join(f"<tr><td><a href='/urun/{slug(r['n'])}/'>{E(r['n'])}</a></td><td>{fmt(r['v'])}</td><td>{pct(r['c'])}</td></tr>" for r in chg) + "</table>" if chg else "")
            + faq_html(qa) +
