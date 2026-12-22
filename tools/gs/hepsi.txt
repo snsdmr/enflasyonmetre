@@ -43,7 +43,7 @@ function fisOku_(q) {
 function fisHata_(v) { var t = v.urunler.reduce(function (a, u) { return a + u.tutar; }, 0); return v.toplam > 0 ? Math.max(0, Math.abs(v.toplam - t) - 2) / v.toplam : 0.5; }
 function fisYol_(G, M, img) {
   var yol = [];
-  if (G) ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'].forEach(function (model) { yol.push(function () { return fisCagir_('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': G },
+  if (G) ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].forEach(function (model) { yol.push(function () { return fisCagir_('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': G },
     { contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: img } }, { text: FIS_ISTEK }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } },
     function (r) { return r.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''); }); }); });
   if (M) yol.push(function () { return fisCagir_('https://api.mistral.ai/v1/chat/completions', { Authorization: 'Bearer ' + M },
