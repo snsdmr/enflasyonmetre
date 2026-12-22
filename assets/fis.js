@@ -1,6 +1,6 @@
 (function(g){
 const TR={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};
-const nor=s=>String(s||'').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g,c=>TR[c]).replace(/(\d),(\d)/g,'$1.$2');
+const nor=s=>String(s||'').toLocaleLowerCase('tr-TR').replace(/spaghetti/g,'spagetti').replace(/[çğıöşüâîû]/g,c=>TR[c]).replace(/(\d),(\d)/g,'$1.$2');
 const BR={kg:['g',1000],gr:['g',1],g:['g',1],lt:['ml',1000],l:['ml',1000],litre:['ml',1000],ml:['ml',1],cl:['ml',10]};
 const DOLGU=new Set('adet paket uht pet sise kutu ve urun li lu lik luk'.split(' '));
 const KOK=w=>w.length>4?w.replace(/(lari|leri|lar|ler|si|su|i|u)$/,''):w;
