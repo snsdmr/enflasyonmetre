@@ -27,16 +27,23 @@ function fisOku_(q) {
     P.setProperty('fis_say', gun + '|' + (n + 1));
   } finally { kilit.releaseLock(); }
   var dolu = 0, yol = fisYol_(G, M, img);
-  for (var i = 0; i < yol.length; i++) {
+  // Sağlama: ürünlerin toplamı fişin toplamını tutmuyorsa sıradaki servise de okutulur, en tutarlı sonuç döner
+  var iyi = null, enaz = 1e9, bas = Date.now();
+  for (var i = 0; i < yol.length && Date.now() - bas < 50000; i++) {
     var c = yol[i]();
     if (c.dolu) dolu++;
-    if (c.veri && c.veri.urunler.length) return fisJson_(c.veri);
+    if (!c.veri || !c.veri.urunler.length) continue;
+    var h = fisHata_(c.veri);
+    if (h < enaz) { enaz = h; iyi = c.veri; }
+    if (h <= 0.01) break;
   }
+  if (iyi) return fisJson_(iyi);
   return fisJson_({ hata: dolu === yol.length ? 'dolu' : 'okunamadi' });
 }
+function fisHata_(v) { var t = v.urunler.reduce(function (a, u) { return a + u.tutar; }, 0); return v.toplam > 0 ? Math.max(0, Math.abs(v.toplam - t) - 2) / v.toplam : 0.5; }
 function fisYol_(G, M, img) {
   var yol = [];
-  if (G) ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].forEach(function (model) { yol.push(function () { return fisCagir_('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': G },
+  if (G) ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'].forEach(function (model) { yol.push(function () { return fisCagir_('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { 'x-goog-api-key': G },
     { contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: img } }, { text: FIS_ISTEK }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } },
     function (r) { return r.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''); }); }); });
   if (M) yol.push(function () { return fisCagir_('https://api.mistral.ai/v1/chat/completions', { Authorization: 'Bearer ' + M },
@@ -49,7 +56,7 @@ function fisDene() {
   var P = PropertiesService.getScriptProperties(), img = Utilities.base64Encode(UrlFetchApp.fetch('https://raw.githubusercontent.com/snsdmr/enflasyonmetre/main/tools/ornek-fis.jpg').getBlob().getBytes());
   [['Gemini', P.getProperty('GEMINI_KEY'), null], ['Mistral', null, P.getProperty('MISTRAL_KEY')]].forEach(function (x) {
     var y = fisYol_(x[1], x[2], img); if (!y.length) { console.log(x[0] + ': anahtar yok'); return; }
-    y.forEach(function (f, n) { var t = Date.now(), c = f(); console.log(x[0] + ' ' + (n + 1) + ' ' + (Date.now() - t) + ' ms ' + (c.veri ? c.veri.toplam + ' ' + c.veri.urunler.map(function (u) { return u.ad + ' x' + u.adet + ' ' + u.tutar; }).join('; ') : 'cevap yok, dolu: ' + !!c.dolu)); });
+    y.forEach(function (f, n) { var t = Date.now(), c = f(); console.log(x[0] + ' ' + (n + 1) + ' ' + (Date.now() - t) + ' ms ' + (c.veri ? c.veri.toplam + ' sapma ' + fisHata_(c.veri).toFixed(3) + ' ' + c.veri.urunler.map(function (u) { return u.ad + ' x' + u.adet + ' ' + u.tutar; }).join('; ') : 'cevap yok, dolu: ' + !!c.dolu)); });
   });
 }
 function fisCagir_(url, bas, govde, al) {
