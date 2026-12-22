@@ -1,0 +1,24 @@
+name: Happy Center fiyatlari
+on:
+  schedule:
+    - cron: '23 16 * * *'   # 19:23 Türkiye
+    - cron: '11 18 * * *'   # 21:11 Türkiye (ilki olmazsa)
+  workflow_dispatch:
+  push:
+    paths: ['tools/happy.py', '.github/workflows/happy.yml']
+permissions:
+  contents: write
+jobs:
+  fiyat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/happy.py
+      - name: Kaydet
+        run: |
+          git config user.name "enflasyonmetre-bot"
+          git config user.email "bot@enflasyonmetre.online"
+          git add market
+          git diff --cached --quiet || git commit -m "Happy Center fiyatlari"
+          git pull --rebase && git push
