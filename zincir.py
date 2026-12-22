@@ -1,0 +1,63 @@
+"""Kendi topladığımız zincirleri (veri/*.json) günlük ürün listesine ekler.
+Eşleşme katıdır: miktar ve addaki bütün anlamlı kelimeler aynı olmalı. Şüpheli ürün eklenmez.
+Fiyat dosyası bir günden eskiyse o zincir o gün hiç gösterilmez."""
+import datetime, glob, json, re
+from collections import defaultdict
+TR = str.maketrans("çğıöşüâîûÇĞİÖŞÜI", "cgiosuaiucgiosui")
+DOLGU = set("adet paket uht pet sise kutu cam teneke kavanoz poset ve yeni urun lu li lik luk tane the folyo pouch kurukahveci dokme".split())
+ES = {"cikolatali": "cikolata", "kakaolu": "kakao", "cilekli": "cilek", "muzlu": "muz", "sutlu": "sut", "deterjani": "deterjan", "yagi": "yag", "cayi": "cay", "suyu": "su", "peyniri": "peynir", "unu": "un", "makarnasi": "makarna",
+      "salcasi": "salca", "biskuvisi": "biskuvi", "makinasi": "makine", "makinesi": "makine", "camasir": "camasir", "sampuani": "sampuan", "sekeri": "seker", "recel": "receli", "aycicegi": "aycicek", "kahvesi": "kahve", "ekmegi": "ekmek", "zeytini": "zeytin", "naturel": "natural", "spaghetti": "spagetti"}
+BR = {"kg": ("g", 1000), "gr": ("g", 1), "g": ("g", 1), "lt": ("ml", 1000), "l": ("ml", 1000), "litre": ("ml", 1000), "ml": ("ml", 1), "cl": ("ml", 10), "cc": ("ml", 1)}
+ALTERN = "kg|gr|g|litre|lt|l|ml|cl|cc"
+def coz(ad):
+    s = ad.translate(TR).lower().replace("’", "'")
+    s = re.sub(r"(\d),(\d)", r"\1.\2", s)
+    say = lambda x: float(x)
+    m = None; carp = 1
+    k = re.search(rf"(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*({ALTERN})\b", s)
+    k2 = re.search(rf"(\d+(?:\.\d+)?)\s*({ALTERN})\s*x\s*(\d+)\b", s)
+    t = re.search(rf"(?<![\d.])(\d+(?:\.\d+)?)\s*({ALTERN})\b", s)
+    if k: m = (BR[k[3]][0], round(float(k[1]) * float(k[2]) * BR[k[3]][1], 1), int(k[1])); s = s.replace(k[0], " ")
+    elif k2: m = (BR[k2[2]][0], round(float(k2[3]) * float(k2[1]) * BR[k2[2]][1], 1), int(k2[3])); s = s.replace(k2[0], " ")
+    elif t: m = (BR[t[2]][0], round(float(t[1]) * BR[t[2]][1], 1), 1); s = s.replace(t[0], " ")
+    a = re.search(r"\b(\d+)\s*('?\s*l[iu]\b|adet)", s)
+    if a:
+        s = s.replace(a[0], " ")
+        if m is None: m = ("adet", float(a[1]), 1)
+        elif int(a[1]) > 1: m = m + (int(a[1]),)
+    if m is None:
+        if re.search(r"\bkg\b", s): m = ("g", 1000.0, 1); s = re.sub(r"\bkg\b", " ", s)
+        else: return None
+    k = frozenset(ES.get(w, w) for w in re.findall(r"%?\d+(?:\.\d+)?|[a-z]+", s.replace("-", " ").replace("'", "")) if w not in DOLGU)
+    return (m, k)
+def ekle(D, LAST):
+    """D['products'] listesine zincir kayıtlarını ekler, eklenen zincirlerin adlarını döndürür."""
+    gun = lambda s: datetime.date.fromisoformat(s)
+    var = {}
+    for p in D["products"]:
+        if p["id"].startswith("mf:") and p.get("p") and p.get("city") == "İstanbul": var.setdefault(p["id"].split("|")[0], []).append(p)
+    biz = defaultdict(set)
+    for k, ps in var.items():
+        c = coz(ps[0]["n"])
+        if c and len(c[1]) >= 2: biz[c].add(k)
+    zincir = []
+    for yol in sorted(glob.glob("veri/zincir-*.json")):
+        z = json.load(open(yol, encoding="utf-8"))
+        if abs((gun(z["d"]) - gun(LAST)).days) > 1: print("eski, atlandı:", yol, z["d"]); continue
+        aday = defaultdict(list)
+        for u, x in z["u"].items():
+            c = coz(x[0])
+            if c in biz and len(biz[c]) == 1: aday[next(iter(biz[c]))].append(x)
+        n = 0
+        for k, xs in aday.items():
+            if len({x[1] for x in xs}) > 1: continue          # aynı ada iki fiyat: belirsiz
+            x, ps = xs[0], var[k]; fs = sorted(p["p"] for p in ps); orta = fs[len(fs) // 2]
+            if not .45 < x[1] / orta < 2.2: continue           # muhtemelen farklı ürün
+            o = ps[0]; ch = 0
+            if len(x) > 3 and x[3] and z.get("od") and (gun(z["d"]) - gun(z["od"])).days <= 3: ch = round((x[1] / x[3] - 1) * 100, 4)
+            D["products"].append({**o, "id": f"{k}|{z['k']}|İstanbul", "m": z["ad"], "p": x[1], "u": round(x[1] * o["u"] / o["p"], 4) if o.get("u") and o["p"] else 0,
+                                  "url": z["url"], "src": z["ad"] + " internet sitesi", "note": "", "fd": z["d"], "vd": "", "st": "olcum", "ch": ch, "pd": z.get("od", "")}); n += 1
+        print(z["ad"], len(z["u"]), "üründen", n, "eşleşti")
+        if n >= 20: zincir.append(z["ad"])
+        else: D["products"] = [p for p in D["products"] if p["m"] != z["ad"]]
+    return zincir

@@ -1,8 +1,8 @@
-"""Happy Center'ın herkese açık fiyatlarını günde bir kez okur, market/happy.json dosyasına yazar.
+"""Happy Center'ın herkese açık fiyatlarını günde bir kez okur, veri/zincir-happy.json dosyasına yazar.
 Yapay zeka kullanmaz. Üye girişi yapmaz, istekler arasında bekler. Eksik okursa eski dosyaya dokunmaz."""
 import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request
 K = "https://www.happycenter.com.tr"
-OUT = "market/happy.json"
+OUT = "veri/zincir-happy.json"
 UA = "enflasyonmetre-bot/1.0 (+https://enflasyonmetre.online/hakkinda/)"
 bugun = (datetime.datetime.utcnow() + datetime.timedelta(hours=3)).strftime("%Y-%m-%d")
 eski = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"d": "", "u": {}}
@@ -46,4 +46,5 @@ if len(u) < 500 or len(u) < .6 * len(eski["u"]): print("eksik okundu, eski dosya
 for y, x in u.items():   # x[3] = önceki gün fiyatı (değiştiyse)
     e = eski["u"].get(y)
     if e and eski["d"] and e[1] != x[1]: x.append(e[1])
-json.dump({"d": bugun, "od": eski["d"], "u": u}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+os.makedirs("veri", exist_ok=True)
+json.dump({"k": "happy", "ad": "Happy Center", "url": K, "d": bugun, "od": eski["d"], "u": u}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

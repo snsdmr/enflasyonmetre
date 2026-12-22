@@ -19,6 +19,6 @@ jobs:
         run: |
           git config user.name "enflasyonmetre-bot"
           git config user.email "bot@enflasyonmetre.online"
-          git add market
+          git add veri
           git diff --cached --quiet || git commit -m "Happy Center fiyatlari"
           git pull --rebase && git push

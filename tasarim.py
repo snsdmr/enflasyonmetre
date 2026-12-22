@@ -32,7 +32,7 @@ FILE = f'''<svg viewBox="0 0 520 430" aria-hidden="true"><ellipse cx="260" cy="4
 <path d="M120 196h282v20H120z" fill="{R}"/>
 <path d="M418 316h62l-8 22c10 16 9 42-3 60h-40c-12-18-13-44-3-60z" fill="{W}" fill-opacity=".6"/><path d="M426 344h46c7 16 5 36-5 50h-36c-10-14-12-34-5-50z" fill="#b3261e"/><path d="M400 396h98v9h-98z" fill="{Y}"/><path d="M436 300c-8-11 8-17 0-30M460 300c-8-11 8-17 0-30" fill="none" stroke="{W}" stroke-width="6" stroke-linecap="round"/></svg>'''
 SEPET_PIC = f'<svg viewBox="0 0 230 150" aria-hidden="true"><path d="M50 60C50 10 180 10 180 60" fill="none" stroke="{R}" stroke-width="9"/><circle cx="76" cy="58" r="19" fill="{R}"/><circle cx="114" cy="52" r="20" fill="{G}"/><circle cx="152" cy="58" r="18" fill="#ff9d2e"/><path d="M14 66h202l-20 80H34z" fill="{K}"/><path d="M8 58h214v17H8z" fill="{T}"/><path d="M62 88v46M96 88v46M134 88v46M168 88v46" stroke="{W}" stroke-width="6" stroke-linecap="round"/></svg>'
-NAV = [("Ana sayfa", "/"), ("Fiyat ara", "/fiyatlar/"), ("Sepet", "/sepet/"), ("Marketler", "/market/"), ("Akaryakıt", "/akaryakit/"), ("Ürünler", "/urunler/"), ("Gruplar", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Detaylı panel", "/panel/")]
+NAV = [("Ana sayfa", "/"), ("Fiyat ara", "/fiyatlar/"), ("Sepet", "/sepet/"), *((("Fiş analizi", "/fis/"),) if __import__("os").path.exists("fis_acik.txt") else ()), ("Marketler", "/market/"), ("Akaryakıt", "/akaryakit/"), ("Ürünler", "/urunler/"), ("Gruplar", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Detaylı panel", "/panel/")]
 def nav(path):
     kok = {"/urun/": "/urunler/", "/grup/": "/gruplar/"}
     ak = next((v for k, v in kok.items() if path.startswith(k)), path)
@@ -42,6 +42,6 @@ FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pr
 def ust(path, grup=None):
     """Sayfa başlığının rengi ve çizimi."""
     if grup: return "#1cc5c0", PIC[GRUP_PIC.get(grup, "gida")]
-    for k, c, p in (("/akaryakit/", Y, "pompa"), ("/market/", "#ffb3ab", "pazar"), ("/sepet/", Y, None), ("/fiyatlar/", "#ffb3ab", "pazar"), ("/indirimler/", "#a9e36f", "pazar"), ("/zamlananlar/", "#ffb3ab", "defter"), ("/karsilastir/", T, "pazar"), ("/mutfak-masrafi/", Y, None), ("/gida-enflasyonu/", "#ffb3ab", "gida"), ("/hakkinda/", "#c9b6ff", "aile"), ("/sosyal/", "#c9b6ff", "aile"), ("/gruplar/", T, "gida"), ("/urun", "#ffb3ab", "gida"), ("/iletisim/", "#8ba6f5", "iletisim")):
+    for k, c, p in (("/akaryakit/", Y, "pompa"), ("/fis/", "#a9e36f", "defter"), ("/hesabim/", "#c9b6ff", "aile"), ("/market/", "#ffb3ab", "pazar"), ("/sepet/", Y, None), ("/fiyatlar/", "#ffb3ab", "pazar"), ("/indirimler/", "#a9e36f", "pazar"), ("/zamlananlar/", "#ffb3ab", "defter"), ("/karsilastir/", T, "pazar"), ("/mutfak-masrafi/", Y, None), ("/gida-enflasyonu/", "#ffb3ab", "gida"), ("/hakkinda/", "#c9b6ff", "aile"), ("/sosyal/", "#c9b6ff", "aile"), ("/gruplar/", T, "gida"), ("/urun", "#ffb3ab", "gida"), ("/iletisim/", "#8ba6f5", "iletisim")):
         if path.startswith(k): return c, PIC[p] if p else SEPET_PIC
     return "#8fe3f5", PIC["defter"]

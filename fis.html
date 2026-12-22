@@ -1,0 +1,7 @@
+<h1>Fişini yapay zeka ile analiz edelim</h1><p class="lead">Market fişinin fotoğrafını çek ya da dosyasını yükle. Ne aldığını listeleyelim, aynı alışverişin hangi markette daha ucuz olduğunu gösterelim.</p>
+<div class="fisy"><label class="btn">Fotoğraf çek<input id="fc" type="file" accept="image/*" capture="environment"></label><label class="btn ik">Dosya yükle<input id="fd" type="file" accept="image/*"></label></div>
+<p class="kucuk">Fotoğraf, okunması için Google Gemini veya Mistral yapay zeka servisine gönderilir. Bu servisler gelen görselleri kendi sistemlerini geliştirmek için kullanabilir. Fişte kart numarası, ad veya telefon varsa üstünü kapat. Biz fotoğrafı saklamıyoruz. <a href="/gizlilik/">Gizlilik</a></p>
+<p id="fs" role="status"></p><div id="fo"></div>
+<p><a href="/hesabim/">Fişlerim ve harcamalarım</a></p><script src="/assets/fis.js"></script><script src="/assets/hesap.js"></script>
+<script>fisKur('__RELAY__')</script>
+<h2>Nasıl çalışır?</h2><p>Fişteki ürünler okunur, marka ve gramajı aynı olan ürünlerle eşleştirilir ve her marketteki bugünkü fiyatı toplanır. Listemizde olmayan ürünler hesaba katılmaz, ayrıca gösterilir. Fiyatlar İstanbul Kadıköy çevresindeki şubelerdendir, kendi şubende değişebilir.</p>

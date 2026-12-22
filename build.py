@@ -10,6 +10,8 @@ PANEL = "https://script.google.com/macros/s/AKfycbwtE1Wdswao6Ocg3sVyHgCO_P4V5uXC
 D = json.load(open("data.json", encoding="utf-8"))
 M = D["meta"]
 LAST = M["last"]
+import zincir
+EK = zincir.ekle(D, LAST)   # kendi topladığımız zincirler (yalnız güncelse)
 GROUPS = M["groups"]
 ITEM_GROUP = M["itemGroup"]
 E = html.escape
@@ -75,7 +77,7 @@ def kirinti(t): return re.sub(r",? \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ 2
 def alt():
     """Her sayfanın altındaki bağlantılar: Google ve ziyaretçi bütün bölümlere tek tıkla ulaşır."""
     K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
-         ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), ("Aylık mutfak masrafı", "/mutfak-masrafi/"))),
+         ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/")) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"))),
          ("Enflasyon", (("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
          ("Site", (("Hakkında", "/hakkinda/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("İletişim", "/iletisim/"))))
     return '<div class="altl">' + "".join(f"<div><b>{b}</b>" + "".join(f'<a href="{u}">{t}</a>' for t, u in L) + "</div>" for b, L in K) + "</div>"
@@ -289,12 +291,25 @@ if len(sepet) >= 12:
 # fiyat arama
 urls.append(page("/fiyatlar/", f"Hangi ürün hangi markette kaça? {tr_date(LAST)} | Enflasyonmetre", "Ürün adını yaz, BİM, A101, Şok, Migros, CarrefourSA, Tarım Kredi ve Hakmar fiyatlarını yan yana gör.", open("fiyatlar.html", encoding="utf-8").read()))
 
+# fiş okuma ve üye sayfası (fis_acik.txt varsa yayında)
+GIZ_FIS = """<h2>Fiş okuma</h2><p>Yüklediğin fiş fotoğrafı okunmak üzere Google Gemini veya Mistral servisine gönderilir. Bu servislerin ücretsiz sürümleri gelen görselleri ürünlerini geliştirmek için kullanabilir. Fotoğrafı saklamayız. Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz.</p>
+<h2>Üyelik</h2><p>Üye olursan adın, soyadın, e-posta adresin, şehrin, verirsen telefon numaran ve kaydettiğin fişlerin ürün, tutar, market ve tarih bilgileri saklanır. Bu bilgiler hesabını açmak ve sana harcama analizi göstermek için kullanılır, üçüncü kişilere satılmaz. Kayıtlar Google altyapısında, yurt dışındaki sunucularda tutulabilir. Şifren okunabilir biçimde saklanmaz. Hesabım sayfasından tek tek fişlerini veya hesabının tamamını silebilirsin. Silinen hesabın bilgileri hemen kaldırılır.</p>
+"""
+FIS = os.path.exists("fis_acik.txt")
+RL = open("relay.txt").read().strip()
+if FIS:
+    urls.append(page("/fis/", "Fişini analiz et: aynı alışveriş hangi markette ucuz? | Enflasyonmetre", "Market fişinin fotoğrafını yükle, aynı ürünlerin BİM, A101, Şok, Migros, CarrefourSA ve Hakmar'daki bugünkü tutarını gör.", open("fis.html", encoding="utf-8").read().replace("__RELAY__", RL)))
+    page("/hesabim/", "Fişlerim ve harcamalarım | Enflasyonmetre", "Kaydettiğin fişler, harcama trendin, en çok aldıkların ve fiyat uyarıların.", open("hesabim.html", encoding="utf-8").read().replace("__RELAY__", RL))
+    _h = open("hesabim/index.html", encoding="utf-8").read(); open("hesabim/index.html", "w", encoding="utf-8").write(_h.replace("index,follow,max-image-preview:large", "noindex", 1))   # kişisel sayfa
+else:
+    for d in ("fis", "hesabim"): shutil.rmtree(d, ignore_errors=True)
+
 # metodoloji ve gizlilik
 nfiyat, nurun = len(D["products"]), len({p["id"].split("|")[0] if p["id"].startswith("mf:") else p["id"] for p in D["products"]})
 tam = lambda n: f"{n:,}".replace(",", ".")
 urls.append(page("/metodoloji/", "Metodoloji: endeks nasıl hesaplanıyor? | Enflasyonmetre", "Fiyatlar nereden geliyor, endeks nasıl hesaplanıyor, resmi TÜFE'den farkı ne? Veri kaynakları, ağırlıklar ve sınırlar.",
     f"""<h1>Metodoloji</h1><p class='lead'>{tr_date(LAST)} itibarıyla {len(all_items)} kalemde {tam(nurun)} ürün için {tam(nfiyat)} fiyat izleniyor.</p>
-<h2>Veri kaynakları</h2><p>Market fiyatları T.C. Ticaret Bakanlığı'nın Market Fiyatı servisinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Elektrik, su, doğal gaz, ulaşım ve benzeri kalemlerde resmi tarifeler ve haber kaynakları kullanılır; bir tarife değişikliği en az iki kaynakta doğrulanmadan işlenmez.</p>
+<h2>Veri kaynakları</h2><p>Market fiyatları T.C. Ticaret Bakanlığı'nın Market Fiyatı servisinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Elektrik, su, doğal gaz, ulaşım ve benzeri kalemlerde resmi tarifeler ve haber kaynakları kullanılır; bir tarife değişikliği en az iki kaynakta doğrulanmadan işlenmez.{' ' + ' ve '.join(EK) + ' fiyatları zincirin kendi internet sitesinden alınır, karşılaştırmalarda kullanılır ama endeks hesabına girmez.' if EK else ''}</p>
 <h2>Kalem endeksi</h2><p>Her ürünün birim fiyatı (kg, litre veya adet) kendi önceki fiyatıyla karşılaştırılır. Kalem endeksi bu oranların geometrik ortalamasıyla zincirlenir (Jevons yöntemi).</p>
 <h2>Genel endeks</h2><p>Kalemler, TÜİK'in 2026 harcama grubu ağırlıklarıyla birleştirilir (Laspeyres yöntemi). Sosyal grup endekslerinde o grubun harcama ağırlıkları kullanılır. Baz tarih {tr_date(M['base'])} = 100'dür.</p>
 <h2>Eksik veri</h2><p>Bir ürün o gün okunamazsa fiyatı, kalemin o günkü ortalama değişimiyle tahmin edilir. Ürün geri geldiğinde gerçek fiyat bu tahminle karşılaştırılır.</p>
@@ -303,9 +318,9 @@ urls.append(page("/gizlilik/", "Gizlilik ve çerezler | Enflasyonmetre", "Enflas
     """<h1>Gizlilik ve çerezler</h1><p class='lead'>Bu sayfa, siteyi ziyaret ettiğinde hangi verilerin işlendiğini açıklar.</p>
 <h2>Ziyaret istatistikleri</h2><p>Site Google Analytics kullanır. Google Analytics çerezler aracılığıyla ziyaret edilen sayfa, cihaz türü ve yaklaşık konum gibi bilgileri toplar. Ayrıca her oturumun ilk ziyaretinde sayfa adresi ve yönlendiren site bilgisi site sahibine bildirilir.</p>
 <h2>İletişim formu</h2><p>Forma yazdığın ad, e-posta ve mesaj yalnızca sana yanıt vermek için kullanılır.</p>
-<h2>Reklamlar</h2><p>Site, reklam göstermek için Google AdSense kodu kullanır. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="nofollow">Google Reklam Ayarları</a> sayfasından, diğer satıcılarınkini <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a> adresinden kapatabilirsin. Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google iş ortağı sitelerden gelen bilgileri nasıl kullanır</a>.</p>
+@@FIS@@<h2>Reklamlar</h2><p>Site, reklam göstermek için Google AdSense kodu kullanır. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="nofollow">Google Reklam Ayarları</a> sayfasından, diğer satıcılarınkini <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a> adresinden kapatabilirsin. Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google iş ortağı sitelerden gelen bilgileri nasıl kullanır</a>.</p>
 <h2>Çerezleri kapatmak</h2><p>Çerezleri tarayıcı ayarlarından silebilir veya engelleyebilirsin. Google Analytics için <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">Google'ın devre dışı bırakma eklentisi</a> de kullanılabilir.</p>
-<h2>Soruların için</h2><p><a href="/iletisim/">İletişim formundan</a> yazabilirsin.</p>"""))
+<h2>Soruların için</h2><p><a href="/iletisim/">İletişim formundan</a> yazabilirsin.</p>""".replace("@@FIS@@", GIZ_FIS if FIS else "")))
 
 # iletişim sayfası
 RELAY = open("relay.txt").read().strip() if os.path.exists("relay.txt") else ""
@@ -331,10 +346,10 @@ def resim(u, ad=""): return f'<span class="im"><img src="{E(u)}" alt="{E(ad)}" w
 FU = {}
 for p in D["products"]:
     if not p["id"].startswith("mf:") or not p.get("p") or p.get("city") != "İstanbul": continue
-    x = FU.setdefault(p["id"].split("|")[0], {"n": p["n"], "i": p["i"], "r": "", "f": {}})
+    x = FU.setdefault(p["id"].split("|")[0], {"n": p["n"], "i": p["i"], "r": "", "f": {}, "b": "" if p.get("b") in (None, "Markasız") else p["b"]})
     if p.get("img") and not x["r"]: x["r"] = p["img"]
     if p["m"] not in x["f"] or p["p"] < x["f"][p["m"]][1]: x["f"][p["m"]] = [p["m"], p["p"], round(p.get("u") or 0, 2), p.get("un") or ""]
-json.dump({"d": LAST, "u": [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted(x["f"].values(), key=lambda f: f[1])] for x in FU.values()]}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"d": LAST, "u": [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted(x["f"].values(), key=lambda f: f[1]), x["b"]] for x in FU.values()]}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 def onceki(p): return p["p"] / (1 + p["ch"] / 100)
 dg = [p for p in D["products"] if p["id"].startswith("mf:") and p.get("ch") and p.get("st") == "olcum" and p.get("fd") == LAST and p.get("img") and abs(p["ch"]) < 70]
 def sec(a, n):
@@ -381,7 +396,7 @@ degisen("/indirimler/", "Bugün marketlerde hangi ürünler ucuzladı?", f"Bugü
 degisen("/zamlananlar/", "Bugün marketlerde hangi ürünler zamlandı?", f"Bugün zamlanan ürünler, {tr_date(LAST)} | Enflasyonmetre", "Bugün hangi ürüne zam geldi? BİM, A101, Şok, Migros, CarrefourSA, Tarım Kredi ve Hakmar'da fiyatı artan ürünler, eski ve yeni fiyat.", sorted((p for p in tum if p["ch"] > 0), key=lambda p: -p["ch"]), True)
 
 # iki zincirin aynı ürünlerdeki fiyatı
-ZN = [z for z in ("BİM", "A101", "Şok", "Migros", "CarrefourSA", "Tarım Kredi", "Hakmar") if any(z in x["f"] for x in FU.values())]
+ZN = [z for z in ("BİM", "A101", "Şok", "Migros", "CarrefourSA", "Tarım Kredi", "Hakmar", *EK) if any(z in x["f"] for x in FU.values())]
 cift = []
 for i_, a in enumerate(ZN):
     for b in ZN[i_ + 1:]:
