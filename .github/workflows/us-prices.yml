@@ -1,5 +1,7 @@
 name: US prices
 on:
+  schedule:
+    - cron: '41 9 * * *'
   workflow_dispatch:
   push:
     paths: ['tools/us_prices.py', '.github/workflows/us-prices.yml']
@@ -12,6 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/us_prices.py
-      - run: |
-          git config user.name bot; git config user.email bot@enflasyonmetre.online
-          git checkout -q --orphan us-raw; git rm -rfq --cached . ; git add -f us_raw.json; git commit -qm raw; git push -qf origin us-raw
+      - name: Save
+        run: |
+          git config user.name "enflasyonmetre-bot"
+          git config user.email "bot@enflasyonmetre.online"
+          git add us/prices.json
+          git diff --cached --quiet || git commit -m "US prices"
+          git pull --rebase && git push
