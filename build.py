@@ -282,6 +282,7 @@ urls.append(page("/gizlilik/", "Gizlilik ve çerezler | Enflasyonmetre", "Enflas
     """<h1>Gizlilik ve çerezler</h1><p class='lead'>Bu sayfa, siteyi ziyaret ettiğinde hangi verilerin işlendiğini açıklar.</p>
 <h2>Ziyaret istatistikleri</h2><p>Site Google Analytics kullanır. Google Analytics çerezler aracılığıyla ziyaret edilen sayfa, cihaz türü ve yaklaşık konum gibi bilgileri toplar. Ayrıca her oturumun ilk ziyaretinde sayfa adresi ve yönlendiren site bilgisi site sahibine bildirilir.</p>
 <h2>İletişim formu</h2><p>Forma yazdığın ad, e-posta ve mesaj yalnızca sana yanıt vermek için kullanılır.</p>
+<h2>Reklamlar</h2><p>Site, reklam göstermek için Google AdSense kodu kullanır. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="nofollow">Google Reklam Ayarları</a> sayfasından, diğer satıcılarınkini <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a> adresinden kapatabilirsin. Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google iş ortağı sitelerden gelen bilgileri nasıl kullanır</a>.</p>
 <h2>Çerezleri kapatmak</h2><p>Çerezleri tarayıcı ayarlarından silebilir veya engelleyebilirsin. Google Analytics için <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">Google'ın devre dışı bırakma eklentisi</a> de kullanılabilir.</p>
 <h2>Soruların için</h2><p><a href="/iletisim/">İletişim formundan</a> yazabilirsin.</p>"""))
 
