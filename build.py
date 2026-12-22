@@ -296,9 +296,17 @@ GIZ_FIS = """<h2>Fiş okuma</h2><p>Yüklediğin fiş fotoğrafı okunmak üzere 
 <h2>Üyelik</h2><p>Üye olursan adın, soyadın, e-posta adresin, şehrin, verirsen telefon numaran ve kaydettiğin fişlerin ürün, tutar, market ve tarih bilgileri saklanır. Bu bilgiler hesabını açmak ve sana harcama analizi göstermek için kullanılır, üçüncü kişilere satılmaz. Kayıtlar Google altyapısında, yurt dışındaki sunucularda tutulabilir. Şifren okunabilir biçimde saklanmaz. Hesabım sayfasından tek tek fişlerini veya hesabının tamamını silebilirsin. Silinen hesabın bilgileri hemen kaldırılır.</p>
 """
 FIS = os.path.exists("fis_acik.txt")
-RL = open("relay.txt").read().strip()
+RL = (open("relay_fis.txt").read().strip() if os.path.exists("relay_fis.txt") else "")
+ZF = [z for z in ("BİM", "A101", "Şok", "Migros", "CarrefourSA", "Tarım Kredi", "Hakmar", *EK) if any(p["m"] == z for p in D["products"])]
 if FIS:
-    urls.append(page("/fis/", "Fişini analiz et: aynı alışveriş hangi markette ucuz? | Enflasyonmetre", "Market fişinin fotoğrafını yükle, aynı ürünlerin BİM, A101, Şok, Migros, CarrefourSA ve Hakmar'daki bugünkü tutarını gör.", open("fis.html", encoding="utf-8").read().replace("__RELAY__", RL)))
+    _z = ", ".join(ZF[:-1]) + " ve " + ZF[-1]
+    _q = [("Market fişi yapay zeka ile nasıl okunur?", "Fişin fotoğrafını çekip yüklersin. Yapay zeka kısaltılmış ürün adlarını açar, adet ve tutarları ayırır. Ardından ürünler günlük market fiyatlarıyla karşılaştırılır."),
+          ("Fiş analizi ücretli mi?", "Hayır, ücretsizdir. Fişi analiz etmek için üyelik gerekmez. Fişlerini kaydetmek ve harcama geçmişini görmek için ücretsiz üye olman yeterli."),
+          ("Hangi marketlerin fişini yükleyebilirim?", f"Her marketin fişini yükleyebilirsin. Karşılaştırma {_z} fiyatlarıyla yapılır."),
+          ("Fiş fotoğrafım saklanıyor mu?", "Fotoğrafı biz saklamayız. Fotoğraf okunması için Google Gemini veya Mistral servisine gönderilir ve bu servisler görseli ürünlerini geliştirmek için kullanabilir. Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz."),
+          ("Sonuç neden fişteki toplamla aynı değil?", "Yalnızca listemizde bulunan ürünler hesaba katılır. Fiyatlar bugüne ve İstanbul Kadıköy çevresindeki şubelere aittir, kendi şubende farklı olabilir.")]
+    _ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Fiş analizi", "url": SITE + "/fis/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Market fişini yapay zeka ile okur, aynı alışverişin diğer marketlerdeki tutarını gösterir."}
+    urls.append(page("/fis/", "Yapay zeka ile fiş analizi: hangi market ucuz? | Enflasyonmetre", "Market fişini yükle, yapay zeka okusun. Aynı alışverişin BİM, A101, Şok, Migros ve diğer marketlerdeki tutarını gör, harcamanı takip et.", open("fis.html", encoding="utf-8").read().replace("__RELAY__", RL).replace("__MARKET__", _z) + faq_html(_q), extra_ld=[faq_ld(_q), _ld]))
     page("/hesabim/", "Fişlerim ve harcamalarım | Enflasyonmetre", "Kaydettiğin fişler, harcama trendin, en çok aldıkların ve fiyat uyarıların.", open("hesabim.html", encoding="utf-8").read().replace("__RELAY__", RL))
     _h = open("hesabim/index.html", encoding="utf-8").read(); open("hesabim/index.html", "w", encoding="utf-8").write(_h.replace("index,follow,max-image-preview:large", "noindex", 1))   # kişisel sayfa
 else:
