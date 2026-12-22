@@ -11,13 +11,14 @@ def ask(q):
             return json.load(urllib.request.urlopen(r, timeout=280))["elements"]
         except Exception as e:
             print("  retry", n, str(e)[:80], flush=True); time.sleep(8 + 6 * n)
-KIND = ['nwr["social_facility"~"^(food_bank|soup_kitchen|clothing_bank)$"]', 'nwr["amenity"~"^(give_box|food_sharing|freeshop)$"]', 'nwr["amenity"="public_bookcase"]', 'nwr["tourism"~"^(museum|gallery|zoo)$"]["fee"="no"]']
+KIND = ['nwr["social_facility"~"^(food_bank|soup_kitchen|clothing_bank)$"]', 'nwr["amenity"~"^(give_box|food_sharing|freeshop)$"]', 'nwr["amenity"="public_bookcase"]', 'nwr["tourism"="museum"]["fee"="no"]', 'nwr["tourism"="gallery"]["fee"="no"]', 'nwr["tourism"="zoo"]["fee"="no"]']
 BOX = ["(24.4,-125,49.5,-66.9)", "(18.8,-160.4,22.3,-154.7)"]
-E = []
+E, FAIL = [], []
 for q in KIND:
     e = ask(f"[out:json][timeout:240][maxsize:536870912];({''.join(q + b + ';' for b in BOX)});out center tags;")
     print(q, None if e is None else len(e), flush=True)
     if e: E += e
+    else: FAIL.append(q)
     time.sleep(5)
 if len(E) < 1000: raise SystemExit("too few places")
 def km(a, b, c, d):
@@ -47,6 +48,9 @@ for row in C.split(";"):
     lim = {"food": 40, "see": 25, "stuff": 40}; L.sort(key=lambda o: (-("h" in o) - ("u" in o) - bool(o["a"]), o["n"])); keep = []
     for o in L:
         if lim[o["k"]] > 0: lim[o["k"]] -= 1; keep.append(o)
+    if FAIL:  # keep last week's places of a kind that did not answer
+        have = {o["i"] for o in keep}; kinds = {"food" if "food_bank" in q else "see" if "tourism" in q else "stuff" for q in FAIL}
+        keep += [o for o in old["cities"].get(name, []) if o["k"] in kinds and o["i"] not in have]
     res[name] = keep; print(name, {k: sum(o["k"] == k for o in keep) for k in lim})
 assert sum(map(len, res.values())) > 200
 os.makedirs("us", exist_ok=True)
