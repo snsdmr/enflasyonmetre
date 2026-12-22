@@ -2,7 +2,9 @@
 var UYE_SINIR = 5000, FIS_SINIR = 500, OTURUM_GUN = 60;
 function api_(q) {
   if (q.s !== 'enflasyonmetre.online' || q.hp) return fisJson_({ hata: 'istek' });
-  if (q.action === 'fis') return fisOku_(q);
+  if (q.action === 'fis') return fisIstek_(q);
+  if (q.action === 'fisSonuc') return fisSonuc_(q);
+  if (q.action === 'fisUnut') return fisUnut_(q);
   var F = { kayit: uyeKayit_, giris: uyeGiris_, cikis: uyeCikis_, fisKaydet: uyeFis_, fislerim: uyeFisler_, fisSil: uyeFisSil_, uyari: uyeUyari_, hesapSil: uyeSil_ };
   if (!Object.prototype.hasOwnProperty.call(F, q.action)) return fisJson_({ hata: 'istek' });
   if (!PropertiesService.getScriptProperties().getProperty('UYE_TABLO')) return fisJson_({ hata: 'kapali' });

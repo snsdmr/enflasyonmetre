@@ -1,5 +1,5 @@
 /** Fiş okuma: önce Gemini, olmazsa Mistral. Anahtarlar Proje Ayarları > Komut Dosyası Özellikleri'nde durur:
- *  GEMINI_KEY, MISTRAL_KEY. Fotoğraf kaydedilmez. */
+ *  GEMINI_KEY, MISTRAL_KEY. */
 var FIS_GUNLUK = 400;
 var FIS_ISTEK = 'Bu bir Türk market fişi fotoğrafı. Yalnızca JSON döndür: {"market":"","tarih":"YYYY-AA-GG","toplam":0,"urunler":[{"yazan":"","ad":"","adet":1,"birim":0,"tartili":false,"tutar":0}]}. '
   + '"yazan" fişteki yazının aynısıdır. "ad" alanına aynı ürünün kısaltmasız, Türkçe karakterli tam adını yaz: marka + ürün + gramaj. Kısaltmayı "ad" içinde bırakma. '
@@ -31,7 +31,7 @@ function fisOku_(q) {
     if (h < enaz) { enaz = h; iyi = c.veri; }
     if (h <= 0.01) break;
   }
-  if (iyi) return fisJson_(iyi);
+  if (iyi) { try { fisSakla_(q, iyi, enaz); } catch (e) { console.log('sakla ' + e); } return fisJson_(iyi); }
   return fisJson_({ hata: dolu === yol.length ? 'dolu' : 'okunamadi' });
 }
 function fisHata_(v) { var t = v.urunler.reduce(function (a, u) { return a + u.tutar; }, 0); return v.toplam > 0 ? Math.max(0, Math.abs(v.toplam - t) - 2) / v.toplam : 0.5; }
