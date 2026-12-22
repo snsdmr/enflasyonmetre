@@ -73,8 +73,9 @@ def _fis_oku(yol="fisler.json"):
         try: urun, market, tarih, birim = str(o[0]), str(o[1]), str(o[2]), float(o[3])
         except Exception: continue
         s = " " + market.translate(TR).lower() + " "; m = next((b for a, b in BILINEN if a in s), None); c = coz(urun)
-        if m and c and birim > 0 and re.fullmatch(r"20\d\d-\d\d-\d\d", tarih): R.append((c, m, tarih, round(birim, 2), urun, str(o[5]) if len(o) > 5 else ""))
+        if m and c and birim > 0 and re.fullmatch(r"20\d\d-\d\d-\d\d", tarih): R.append((c, m, tarih, round(birim, 2), urun, str(o[5]) if len(o) > 5 else "", str(o[6]) if len(o) > 6 and re.fullmatch(r"[A-ZÇĞİÖŞÜa-zçğıöşü]{2,20}", str(o[6])) else ""))
     return sorted(R, key=lambda r: r[2])
+SON = []   # son okutulanlar: (tarih, market, şehir, ürün, fiyat, bugünkü en ucuz market, fiyatı)
 def fis_kat(U, LAST, alt=.6, ust=1.6):
     """Fişlerdeki fiyatları [ad, kalem, resim, fiyatlar, ...] listesine market fiyatı olarak katar.
     Marketin fiyatını zaten her gün topluyorsak o kalır; toplamıyorsak fişteki fiyat tarihiyle eklenir."""
@@ -83,13 +84,15 @@ def fis_kat(U, LAST, alt=.6, ust=1.6):
         c = coz(u[0])
         if c: ad[c].append(i)
     n = 0; bas = (datetime.date.fromisoformat(LAST) - datetime.timedelta(days=FIS_GUN)).isoformat()
-    for c, m, t, p, *_ in _fis_oku():
+    for c, m, t, p, _, _, il in _fis_oku():
         if t < bas or len(ad.get(c, ())) != 1: continue
         f = U[ad[c][0]][3]; g = sorted(x[1] for x in f if len(x) < 5) or sorted(x[1] for x in f)
         if not alt <= p / g[len(g) // 2] <= ust: continue      # yanlış okuma ya da uydurma fiş
+        k = min((x for x in f if len(x) < 5), key=lambda x: x[1], default=None)
+        SON.append((t, m, il, U[ad[c][0]][0], p, k[0] if k else "", k[1] if k else 0))
         e = next((x for x in f if x[0] == m), None)
-        if e is None: f.append([m, p, 0, "", t]); n += 1
-        elif len(e) > 4: e[1], e[4] = p, t                     # aynı marketten daha yeni fiş
+        if e is None: f.append([m, p, 0, "", t, il]); n += 1
+        elif len(e) > 4: e[1], e[4], e[5] = p, t, il                     # aynı marketten daha yeni fiş
         f.sort(key=lambda x: x[1])
     return n
 
@@ -118,7 +121,14 @@ def ekliste(D, LAST, FU):
     ogr = 0
     for c, L in H.items():
         if len({(r[1], r[2]) for r in L}) < 2: continue
-        en = {r[1]: [r[1], r[3], 0, "", r[2]] for r in L}
+        en = {r[1]: [r[1], r[3], 0, "", r[2], r[6]] for r in L}
         O.append([L[-1][4], (L[-1][5] or "Fişlerden").capitalize(), "", sorted(en.values(), key=lambda f: f[1]), ""]); ogr += 1
     print("geniş liste", len(O), "ürün, fişten katılan fiyat", kat, "öğrenilen ürün", ogr)
+    return O
+
+def son_okutulan(n=12):
+    """En yeni fişlerden satırlar: bir fiş listeyi doldurmasın diye aynı fişten en çok 3 ürün."""
+    say = defaultdict(int); O = []
+    for s in sorted(SON, key=lambda s: s[0], reverse=True):
+        if len(O) < n and say[s[:3]] < 3: say[s[:3]] += 1; O.append(s)
     return O

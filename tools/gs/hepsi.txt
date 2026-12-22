@@ -108,14 +108,14 @@ function kayitSayfa_(ad, bas) {
 }
 function fisSakla_(q, v, sapma) {
   if (!KIMLIK.test(String(q.id || '')) || q.deneme) return;
-  var a = kayitSayfa_('okunan', ['id', 'kayit', 'tarih', 'market', 'toplam', 'sapma', 'resim']), b = kayitSayfa_('fiyat', ['fis', 'tarih', 'market', 'urun', 'adet', 'tartili', 'tutar', 'birim', 'tur']);
+  var a = kayitSayfa_('okunan', ['id', 'kayit', 'tarih', 'market', 'toplam', 'sapma', 'resim']), b = kayitSayfa_('fiyat', ['fis', 'tarih', 'market', 'urun', 'adet', 'tartili', 'tutar', 'birim', 'tur', 'sehir']);
   if (!a || !b) return;
-  var resim = q.resim === true ? resimYaz_(q.id, q.img) : '', tarih = /^20\d\d-\d\d-\d\d$/.test(v.tarih) ? "'" + v.tarih : '', market = uyeMetin_(v.market, 60);
-  var L = v.urunler.map(function (u) { return [q.id, tarih, market, uyeMetin_(u.ad, 120), u.adet, u.tartili ? 1 : 0, u.tutar, Math.round(u.tutar / u.adet * 100) / 100, uyeMetin_(u.tur, 60)]; });
+  var resim = q.resim === true ? resimYaz_(q.id, q.img) : '', tarih = /^20\d\d-\d\d-\d\d$/.test(v.tarih) ? "'" + v.tarih : '', market = uyeMetin_(v.market, 60), sehir = ILLER.indexOf(q.sehir) < 0 ? '' : q.sehir;
+  var L = v.urunler.map(function (u) { return [q.id, tarih, market, uyeMetin_(u.ad, 120), u.adet, u.tartili ? 1 : 0, u.tutar, Math.round(u.tutar / u.adet * 100) / 100, uyeMetin_(u.tur, 60), sehir]; });
   var k = LockService.getScriptLock(); k.waitLock(15000);
   try {
     a.appendRow([q.id, new Date(), tarih, market, v.toplam, Math.round(sapma * 1000) / 1000, resim]);
-    b.getRange(b.getLastRow() + 1, 1, L.length, 9).setValues(L);
+    b.getRange(b.getLastRow() + 1, 1, L.length, 10).setValues(L);
   } finally { k.releaseLock(); }
 }
 /** Kişi fişini silerse anonim kaydı ve varsa resmi de kalkar. */
@@ -160,7 +160,7 @@ function fiyatVer_() {
   if (!a || !b) return fisJson_([]);
   var gun = function (x) { return x instanceof Date ? Utilities.formatDate(x, 'Europe/Istanbul', 'yyyy-MM-dd') : String(x).replace(/^'/, ''); };
   a.getDataRange().getValues().slice(1).forEach(function (r) { if (+r[5] <= 0.01 && r[5] !== '') G[r[0]] = 1; });
-  b.getDataRange().getValues().slice(1).forEach(function (r) { var t = gun(r[1]); if (G[r[0]] && t >= eski && t <= bugun) O.push([uyeOku_(r[3]), String(r[2]), t, +r[7], +r[5], uyeOku_(r[8] || '')]); });
+  b.getDataRange().getValues().slice(1).forEach(function (r) { var t = gun(r[1]); if (G[r[0]] && t >= eski && t <= bugun) O.push([uyeOku_(r[3]), String(r[2]), t, +r[7], +r[5], uyeOku_(r[8] || ''), String(r[9] || '')]); });
   return fisJson_(O.slice(-20000));
 }
 /** Yayınlanan fişler ve yorumlar. Her şey önce site sahibinin onayına düşer, onaylanmadan görünmez. */
