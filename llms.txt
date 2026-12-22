@@ -1,6 +1,6 @@
 # Enflasyonmetre
 
-> Türkiye için bağımsız günlük enflasyon endeksi. 20 Aralık 2026: 100,07 (16 Aralık 2026 = 100). Resmi istatistik değildir.
+> Türkiye için bağımsız günlük enflasyon endeksi. 21 Aralık 2026: 99,62 (16 Aralık 2026 = 100). Resmi istatistik değildir.
 
 - [Ürün fiyatları](https://enflasyonmetre.online/urunler/)
 - [Market karşılaştırması](https://enflasyonmetre.online/market/)
