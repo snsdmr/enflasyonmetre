@@ -12,6 +12,7 @@ D = json.load(open("data.json", encoding="utf-8"))
 M = D["meta"]
 LAST = M["last"]
 import zincir
+import katalog
 EK = zincir.ekle(D, LAST)   # kendi topladığımız zincirler (yalnız güncelse)
 GROUPS = M["groups"]
 ITEM_GROUP = M["itemGroup"]
@@ -78,7 +79,7 @@ def kirinti(t): return re.sub(r",? \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ 2
 def alt():
     """Her sayfanın altındaki bağlantılar: Google ve ziyaretçi bütün bölümlere tek tıkla ulaşır."""
     K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
-         ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), *((("Yayınlanan fişler", "/fisler/"),) if os.path.exists("yayin_acik.txt") else ())) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"))),
+         ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), *((("Yayınlanan fişler", "/fisler/"),) if os.path.exists("yayin_acik.txt") else ())) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"), ("Aktüel kataloglar", "/kataloglar/"))),
          ("Enflasyon", (("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
          ("Site", (("Hakkında", "/hakkinda/"), ("Detaylı panel", "/panel/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("İletişim", "/iletisim/"))))
     return '<div class="altl">' + "".join(f"<div><b>{b}</b>" + "".join(f'<a href="{u}">{t}</a>' for t, u in L) + "</div>" for b, L in K) + "</div>"
@@ -576,6 +577,8 @@ for kind, names in (("urun", [x[0] for x in all_items]), ("sosyal", [x[0] for x 
             p, new = f"{kind}/{old_slug(n)}", f"/{kind}/{slug(n)}/"
             os.makedirs(p, exist_ok=True)
             open(p + "/index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><title>Yönlendiriliyor</title><link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0;url={new}"><a href="{new}">{E(n)}</a></html>')
+
+urls += katalog.uret(D, page, slug, tr_date)
 
 open("404.html", "w", encoding="utf-8").write('<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sayfa bulunamadı | Enflasyonmetre</title><meta name="robots" content="noindex">' + FONT + '<link rel="stylesheet" href="/assets/style.css"></head><body>' + nav("/404") + '<main><div class="wrap"><h1>Sayfa bulunamadı</h1><p>Aradığın sayfa taşınmış olabilir. <a href="/">Ana sayfaya</a> ya da <a href="/urunler/">ürün listesine</a> git.</p></div></main></body></html>')
 open("llms.txt", "w", encoding="utf-8").write(f"# Enflasyonmetre\n\n> Türkiye için bağımsız günlük enflasyon endeksi. {tr_date(LAST)}: {fmt(gen['v'])} ({tr_date(M['base'])} = 100). Resmi istatistik değildir.\n\n- [Markete göre ürün fiyatı arama]({SITE}/fiyatlar/)\n- [Ürün fiyatları]({SITE}/urunler/)\n- [Market karşılaştırması]({SITE}/market/)\n- [İl il akaryakıt]({SITE}/akaryakit/)\n- [Bugünkü indirimler]({SITE}/indirimler/)\n- [Zamlanan ürünler]({SITE}/zamlananlar/)\n- [İki marketi karşılaştır]({SITE}/karsilastir/)\n- [Aylık mutfak masrafı]({SITE}/mutfak-masrafi/)\n- [Gıda enflasyonu]({SITE}/gida-enflasyonu/)\n- [Harcama grupları]({SITE}/gruplar/)\n- [Metodoloji]({SITE}/metodoloji/)\n- [Ham veri (JSON)]({SITE}/data.json)\n")

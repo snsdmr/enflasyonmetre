@@ -45,6 +45,6 @@ FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pr
 def ust(path, grup=None):
     """Sayfa başlığının rengi ve çizimi."""
     if grup: return "#1cc5c0", PIC[GRUP_PIC.get(grup, "gida")]
-    for k, c, p in (("/akaryakit/", Y, "pompa"), ("/fisler/", "#ffd21f", "aile"), ("/fis/", "#a9e36f", "defter"), ("/hesabim/", "#c9b6ff", "aile"), ("/market/", "#ffb3ab", "pazar"), ("/sepet/", Y, None), ("/fiyatlar/", "#ffb3ab", "pazar"), ("/indirimler/", "#a9e36f", "pazar"), ("/zamlananlar/", "#ffb3ab", "defter"), ("/karsilastir/", T, "pazar"), ("/mutfak-masrafi/", Y, None), ("/gida-enflasyonu/", "#ffb3ab", "gida"), ("/hakkinda/", "#c9b6ff", "aile"), ("/sosyal/", "#c9b6ff", "aile"), ("/gruplar/", T, "gida"), ("/urun", "#ffb3ab", "gida"), ("/iletisim/", "#8ba6f5", "iletisim")):
+    for k, c, p in (("/kataloglar/", "#ffd21f", "pazar"), ("/akaryakit/", Y, "pompa"), ("/fisler/", "#ffd21f", "aile"), ("/fis/", "#a9e36f", "defter"), ("/hesabim/", "#c9b6ff", "aile"), ("/market/", "#ffb3ab", "pazar"), ("/sepet/", Y, None), ("/fiyatlar/", "#ffb3ab", "pazar"), ("/indirimler/", "#a9e36f", "pazar"), ("/zamlananlar/", "#ffb3ab", "defter"), ("/karsilastir/", T, "pazar"), ("/mutfak-masrafi/", Y, None), ("/gida-enflasyonu/", "#ffb3ab", "gida"), ("/hakkinda/", "#c9b6ff", "aile"), ("/sosyal/", "#c9b6ff", "aile"), ("/gruplar/", T, "gida"), ("/urun", "#ffb3ab", "gida"), ("/iletisim/", "#8ba6f5", "iletisim")):
         if path.startswith(k): return c, PIC[p] if p else SEPET_PIC
     return "#8fe3f5", PIC["defter"]
