@@ -37,7 +37,7 @@ def _tl(p):
 
 def _galeri(gs, n, buyuk=False):
     return f'<div class="kg{" b" if buyuk else ""}">' + "".join(
-        f'<a href="{html.escape(g[5])}" target="_blank" rel="noopener nofollow"><img src="{html.escape(g[5])}" alt="{html.escape(g[3] or g[1] + " aktüel ürün")}" loading="lazy" referrerpolicy="no-referrer"></a>' for g in gs[:n]) + "</div>"
+        f'<a href="{html.escape(g[5])}" target="_blank" rel="noopener nofollow"><img src="{html.escape(g[5])}" alt="{html.escape(g[3] or g[1] + " aktüel ürün")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' for g in gs[:n]) + "</div>"
 
 def _urunler(us, n):
     return '<ul class="ku">' + "".join(f"<li><span>{html.escape(u[3])}</span><b>{_tl(u[4])}</b></li>" for u in us[:n]) + "</ul>"
@@ -50,7 +50,7 @@ def uret(D, page, slug, tr_date):
             CSS + "<h1>Aktüel kataloglar</h1><p class='kn'>Katalog arşivi yeni başladı. Marketlerin broşürleri her gün toplanıyor, ilk kataloglar yakında burada.</p>"))
         return urls
     M = defaultdict(lambda: defaultdict(list))
-    for r in A: M[r[1]][r[0]].append(r)
+    for r in A: M["Diğer kataloglar" if r[1].startswith("Kataloglar") else r[1]][r[0]].append(r)
     kart, sira = [], sorted(M, key=lambda m: max(M[m]), reverse=True)
     for m in sira:
         son = max(M[m]); rs = M[m][son]
