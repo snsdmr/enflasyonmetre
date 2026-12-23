@@ -53,3 +53,4 @@ label{display:block;font-size:14px;font-weight:700}input,select,textarea{display
 @media(max-width:700px){.yr,.yf{grid-template-columns:1fr}.yo form{grid-template-columns:1fr}.yf{padding:16px}}
 .fil{display:inline-flex;align-items:center;gap:10px;font-weight:700;margin:0 0 12px;flex-wrap:wrap}.fil select{font:inherit;font-weight:500;padding:8px 10px;border:2px solid #7d8494;border-radius:9px;background:#fff}
 .oks{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}.ok_{border-left:6px solid var(--t);background:#eaf8f7;border-radius:0 14px 14px 0;padding:14px 16px;display:grid;gap:4px;align-content:start}.ok_ small{color:#434a5c}
+.sg{margin:22px 0 6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px 6px}.sg figcaption{font-size:14.5px;color:var(--mut);margin-bottom:4px}.sg figcaption b{color:var(--ink)}.sg svg{width:100%;height:auto;font-family:Archivo,Arial,sans-serif}

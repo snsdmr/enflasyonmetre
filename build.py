@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """data.json'dan statik, SEO uyumlu sayfalar üretir. GitHub Actions her gün çalıştırır."""
 import json, os, re, html, shutil
+import fiyat_gecmisi
 from collections import defaultdict
 from gecmis import satirlar
 from tasarim import PIC, GRUP_PIC, FILE, SEPET_PIC, FONT, nav, ust
@@ -110,9 +111,28 @@ def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None):
     open(os.path.join(p, "index.html"), "w", encoding="utf-8").write(out)
     return url
 
+def seri_svg(s, ad="Endeks"):
+    """Endeks serisi için sade çizgi grafik (sunucuda üretilir, JavaScript gerekmez)."""
+    s = s[-90:]
+    if len(s) < 2: return ""
+    v = [r["v"] for r in s]; lo, hi = min(v + [100]), max(v + [100]); pad = max((hi - lo) * .25, .15); lo -= pad; hi += pad
+    X = lambda i: 46 + i * (500 / (len(v) - 1)); Y_ = lambda a: 168 - (a - lo) / (hi - lo) * 140
+    pts = " ".join(f"{X(i):.1f},{Y_(a):.1f}" for i, a in enumerate(v))
+    alan = f"M{X(0):.1f},168 L" + pts.replace(" ", " L") + f" L{X(len(v)-1):.1f},168Z"
+    renk = "#e30a17" if v[-1] > v[0] else "#12a35f" if v[-1] < v[0] else "#143fa6"
+    deg = (v[-1] / v[0] - 1) * 100
+    et = sorted({0, len(v) // 2, len(v) - 1}) if len(v) > 3 else range(len(v))
+    yaz = "".join(f'<text x="{X(i):.1f}" y="196" text-anchor="{"start" if i == 0 else "end" if i == len(v) - 1 else "middle"}" font-size="12.5" fill="#555b6b">{" ".join(tr_date(s[i]["d"]).split()[:2])}</text>' for i in et)
+    return (f'<figure class="sg"><figcaption><b>{E(ad)}</b> {tr_date(s[0]["d"])} ile {tr_date(s[-1]["d"])} arasında '
+            f'<span class="{"up" if deg > 0 else "down" if deg < 0 else ""}">{"+" if deg > 0 else ""}%{fmt(deg)}</span> değişti</figcaption>'
+            f'<svg viewBox="0 0 560 205" role="img" aria-label="{E(ad)} {fmt(v[0])} değerinden {fmt(v[-1])} değerine geldi">'
+            f'<path d="M46 {Y_(100):.1f}H546" stroke="#9aa1ae" stroke-width="1.5" stroke-dasharray="4 5"/><text x="40" y="{Y_(100)+4:.1f}" text-anchor="end" font-size="12" fill="#555b6b">100</text>'
+            f'<path d="{alan}" fill="{renk}" opacity=".09"/><polyline points="{pts}" fill="none" stroke="{renk}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'
+            f'<circle cx="{X(len(v)-1):.1f}" cy="{Y_(v[-1]):.1f}" r="6" fill="{renk}"/><text x="{X(len(v)-1)-10:.1f}" y="{Y_(v[-1])-12:.1f}" text-anchor="end" font-size="15" font-weight="700" fill="#14161f">{fmt(v[-1])}</text>{yaz}</svg></figure>')
+
 def hist_table(s):
     rows = "".join(f"<tr><td>{tr_date(r['d'])}</td><td>{fmt(r['v'])}</td><td>{pct(r['c'])}</td></tr>" for r in reversed(s[-30:]))
-    return f'<h2>Endeks geçmişi</h2><table><tr><th>Tarih</th><th>Endeks</th><th>Günlük değişim</th></tr>{rows}</table>'
+    return seri_svg(s) + f'<h2>Endeks geçmişi</h2><table><tr><th>Tarih</th><th>Endeks</th><th>Günlük değişim</th></tr>{rows}</table>'
 
 for d in ["urun", "grup", "sosyal", "urunler", "gruplar", "akaryakit", "market", "karsilastir"]:
     shutil.rmtree(d, ignore_errors=True)
@@ -367,6 +387,7 @@ for p in D["products"]:
 _U = [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted((list(f) for f in x["f"].values()), key=lambda f: f[1]), x["b"]] for x in FU.values()]
 print("fişlerden katılan fiyat:", zincir.fis_kat(_U, LAST))
 json.dump({"d": LAST, "u": _U}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("fiyat geçmişine eklenen değişim:", fiyat_gecmisi.guncelle(_U, LAST))
 json.dump({"d": LAST, "u": zincir.ekliste(D, LAST, FU)}, open("ek.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 # son okutulan fişlerden: "İzmir'den bir okur şunu şu fiyata aldı"
 def ilden(s):
