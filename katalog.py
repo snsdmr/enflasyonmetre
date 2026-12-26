@@ -43,6 +43,8 @@ def _urunler(us, n):
     return '<ul class="ku">' + "".join(f"<li><span>{html.escape(u[3])}</span><b>{_tl(u[4])}</b></li>" for u in us[:n]) + "</ul>"
 
 def uret(D, page, slug, tr_date):
+    import functools
+    page = functools.partial(page, zayif=True)   # broşürler marketlere ait: Google'a ve reklama kapalı
     A = _birlestir(D.get("aktuel") or [])
     urls = []
     if not A:
