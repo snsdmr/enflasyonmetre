@@ -92,7 +92,7 @@ def alt():
     K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
          ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), *((("Yayınlanan fişler", "/fisler/"),) if os.path.exists("yayin_acik.txt") else ())) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"), ("Aktüel kataloglar", "/kataloglar/"))),
          ("Enflasyon", (("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
-         ("Site", (("Yazılar", "/yazilar/"), ("Hakkında", "/hakkinda/"), ("Detaylı panel", "/panel/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("Kullanım koşulları", "/kullanim-kosullari/"), ("İletişim", "/iletisim/"))))
+         ("Site", (("Yazılar", "/yazilar/"), ("Hakkında", "/hakkinda/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("Kullanım koşulları", "/kullanim-kosullari/"), ("İletişim", "/iletisim/"))))
     return '<div class="altl">' + "".join(f"<div><b>{b}</b>" + "".join(f'<a href="{u}">{t}</a>' for t, u in L) + "</div>" for b, L in K) + "</div>"
 
 NOIDX, TARIH = set(), {}
@@ -670,7 +670,7 @@ home_ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Enfla
            {"@context": "https://schema.org", "@type": "Organization", "name": "Enflasyonmetre", "url": SITE + "/", "logo": SITE + "/assets/icon-512.png", "founder": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/"}}, faq_ld(qa),
            {"@context": "https://schema.org", "@type": "Dataset", "name": "Enflasyonmetre günlük fiyat endeksi", "description": "Türkiye için bağımsız günlük tüketici fiyat endeksi: genel, harcama grubu, kalem, market ve sosyal grup bazında.",
             "url": SITE + "/", "inLanguage": "tr", "isAccessibleForFree": True, "dateModified": LAST, "temporalCoverage": M["base"] + "/" + LAST, "spatialCoverage": "Türkiye",
-            "creator": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": SITE + "/data.json"}]}]
+            "creator": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/"}}]
 
 def cikar(x): return "".join('<script type="application/ld+json">' + json.dumps(y, ensure_ascii=False).replace("<", "\\u003c") + "</script>" for y in x)
 def kabuk(path, title, desc, govde, ld=(), robots="index,follow,max-image-preview:large"):
@@ -684,8 +684,8 @@ def kabuk(path, title, desc, govde, ld=(), robots="index,follow,max-image-previe
 <main>{govde}</main>
 </body></html>"""
 open("index.html", "w", encoding="utf-8").write(kabuk("/", "Enflasyonmetre: günlük enflasyon ve market fiyatları", "Bugün ne ucuzladı, ne pahalandı? Market fiyatları, akaryakıt, en ucuz sepet ve her gün güncellenen enflasyon endeksi.", home, home_ld))
-os.makedirs("panel", exist_ok=True)
-open("panel/index.html", "w", encoding="utf-8").write(kabuk("/panel/", "Detaylı panel: grafikler ve tüm seriler | Enflasyonmetre", "Bütün fiyat serilerini, harcama gruplarını ve marketleri grafiklerle incelediğin ayrıntılı Enflasyonmetre paneli.", f'<h1 class="hp">Detaylı panel</h1><iframe class="frame" src="{PANEL}" title="Enflasyonmetre detaylı panel" allow="clipboard-write"></iframe>', robots="noindex,follow").replace(SNIP, SNIP_R))   # içerik iframe'de: Google'a ve reklama kapalı
+os.makedirs("panel", exist_ok=True)   # hiçbir sayfadan bağlantı verilmez, adresi bilen açar
+open("panel/index.html", "w", encoding="utf-8").write(kabuk("/panel/", "Detaylı panel: grafikler ve tüm seriler | Enflasyonmetre", "Bütün fiyat serilerini, harcama gruplarını ve marketleri grafiklerle incelediğin ayrıntılı Enflasyonmetre paneli.", f'<h1 class="hp">Detaylı panel</h1><iframe class="frame" src="{PANEL}" title="Enflasyonmetre detaylı panel" allow="clipboard-write"></iframe>', robots="noindex,nofollow").replace(SNIP, SNIP_R))   # içerik iframe'de: Google'a ve reklama kapalı
 
 # eski adresler: "İ" harfi yanlış çevrilen sayfalar yenisine yönlendirilir
 def old_slug(x):
@@ -702,7 +702,7 @@ for kind, names in (("urun", [x[0] for x in all_items]), ("sosyal", [x[0] for x 
 urls += katalog.uret(D, page, slug, tr_date)
 
 open("404.html", "w", encoding="utf-8").write('<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sayfa bulunamadı | Enflasyonmetre</title><meta name="robots" content="noindex">' + FONT + '<link rel="stylesheet" href="/assets/style.css"></head><body>' + nav("/404") + '<main><div class="wrap"><h1>Sayfa bulunamadı</h1><p>Aradığın sayfa taşınmış olabilir. <a href="/">Ana sayfaya</a> ya da <a href="/urunler/">ürün listesine</a> git.</p></div></main></body></html>')
-open("llms.txt", "w", encoding="utf-8").write(f"# Enflasyonmetre\n\n> Türkiye için bağımsız günlük enflasyon endeksi. {tr_date(LAST)}: {fmt(gen['v'])} ({tr_date(M['base'])} = 100). Resmi istatistik değildir.\n\n- [Markete göre ürün fiyatı arama]({SITE}/fiyatlar/)\n- [Ürün fiyatları]({SITE}/urunler/)\n- [Market karşılaştırması]({SITE}/market/)\n- [İl il akaryakıt]({SITE}/akaryakit/)\n- [Bugünkü indirimler]({SITE}/indirimler/)\n- [Zamlanan ürünler]({SITE}/zamlananlar/)\n- [İki marketi karşılaştır]({SITE}/karsilastir/)\n- [Aylık mutfak masrafı]({SITE}/mutfak-masrafi/)\n- [Gıda enflasyonu]({SITE}/gida-enflasyonu/)\n- [Harcama grupları]({SITE}/gruplar/)\n- [Metodoloji]({SITE}/metodoloji/)\n- [Ham veri (JSON)]({SITE}/data.json)\n")
+open("llms.txt", "w", encoding="utf-8").write(f"# Enflasyonmetre\n\n> Türkiye için bağımsız günlük enflasyon endeksi. {tr_date(LAST)}: {fmt(gen['v'])} ({tr_date(M['base'])} = 100). Resmi istatistik değildir.\n\n- [Markete göre ürün fiyatı arama]({SITE}/fiyatlar/)\n- [Ürün fiyatları]({SITE}/urunler/)\n- [Market karşılaştırması]({SITE}/market/)\n- [İl il akaryakıt]({SITE}/akaryakit/)\n- [Bugünkü indirimler]({SITE}/indirimler/)\n- [Zamlanan ürünler]({SITE}/zamlananlar/)\n- [İki marketi karşılaştır]({SITE}/karsilastir/)\n- [Aylık mutfak masrafı]({SITE}/mutfak-masrafi/)\n- [Gıda enflasyonu]({SITE}/gida-enflasyonu/)\n- [Harcama grupları]({SITE}/gruplar/)\n- [Metodoloji]({SITE}/metodoloji/)\n")
 
 urls = [u for u in urls if u not in NOIDX]
 sm = "".join(f"<url><loc>{u}</loc><lastmod>{TARIH.get(u, LAST)}</lastmod></url>" for u in urls)
