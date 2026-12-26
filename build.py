@@ -10,6 +10,16 @@ from tasarim import PIC, GRUP_PIC, FILE, SEPET_PIC, FONT, nav, ust
 SITE = "https://enflasyonmetre.online"
 PANEL = "https://script.google.com/macros/s/AKfycbwtE1Wdswao6Ocg3sVyHgCO_P4V5uXCJA--wT22V-QGX3hn8cM_am4tcvEFZjuiKzIf-Q/exec"
 D = json.load(open("data.json", encoding="utf-8"))
+# dış kaynaklı ürün fotoğrafı kullanılmaz: adresleri yayınlanan veriden de çıkar, yerlerine kendi çizimlerimiz gelir (ikon.py)
+import ikon
+_deg = [x.pop("img") for k in ("products", "compare") for x in D.get(k) or [] if "img" in x]
+for x in D["products"]:
+    if "marketfiyati" in str(x.get("url", "")): x["url"] = ""; x["src"] = "Kamuya açık market fiyatı verisi"; _deg.append(1)
+if _deg:
+    json.dump(D, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+os.makedirs("assets", exist_ok=True); open("assets/ikon.svg", "w", encoding="utf-8").write(ikon.dosya())
+import hashlib
+IKV = hashlib.md5(ikon.dosya().encode()).hexdigest()[:8]
 M = D["meta"]
 LAST = M["last"]
 import zincir
@@ -152,20 +162,18 @@ prods = defaultdict(list)
 for p in D["products"]:
     prods[p["i"]].append(p)
 
-IMGK = "https://cdn.marketfiyati.org.tr/"
-def resim(u, ad=""): return f'<span class="im"><img src="{E(u)}" alt="{E(ad)}" width="84" height="84" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>'
+def resim(kalem): return f'<span class="im"><svg aria-hidden="true"><use href="/assets/ikon.svg?v={IKV}#{ikon.sec(kalem)}"/></svg></span>'
 # aynı ürünün zincirlerdeki fiyatları: arama sayfası ve günün değişimleri
 FU = {}
 for p in D["products"]:
     if not p["id"].startswith("mf:") or not p.get("p") or p.get("city") != "İstanbul": continue
-    x = FU.setdefault(p["id"].split("|")[0], {"n": p["n"], "i": p["i"], "r": "", "f": {}, "b": "" if p.get("b") in (None, "Markasız") else p["b"]})
-    if p.get("img") and not x["r"]: x["r"] = p["img"]
+    x = FU.setdefault(p["id"].split("|")[0], {"n": p["n"], "i": p["i"], "r": ikon.sec(p["i"]), "f": {}, "b": "" if p.get("b") in (None, "Markasız") else p["b"]})
     if p["m"] not in x["f"] or p["p"] < x["f"][p["m"]][1]: x["f"][p["m"]] = [p["m"], p["p"], round(p.get("u") or 0, 2), p.get("un") or ""]
-_U = [[x["n"], x["i"], x["r"].replace(IMGK, ""), sorted((list(f) for f in x["f"].values()), key=lambda f: f[1]), x["b"]] for x in FU.values()]
+_U = [[x["n"], x["i"], x["r"], sorted((list(f) for f in x["f"].values()), key=lambda f: f[1]), x["b"]] for x in FU.values()]
 print("fişlerden katılan fiyat:", zincir.fis_kat(_U, LAST))
 json.dump({"d": LAST, "u": _U}, open("fiyat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("fiyat geçmişine eklenen değişim:", fiyat_gecmisi.guncelle(_U, LAST))
-json.dump({"d": LAST, "u": zincir.ekliste(D, LAST, FU)}, open("ek.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"d": LAST, "u": [[u[0], u[1], u[2] or ikon.sec(u[1]), *u[3:]] for u in zincir.ekliste(D, LAST, FU)]}, open("ek.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # --- fiyat değişimi doğrulama ---
 # %40 ve üstü, daha önce görülmemiş bir değişim ertesi ölçüm de aynı fiyatı verene kadar listelere girmez.
@@ -432,7 +440,7 @@ def statik_liste(n=120):
             o += f"<tr><td><a href='/urun/{slug(x['i'])}/'>{E(x['n'])}</a></td><td>{fmt(f[0][1])} TL ({E(f[0][0])})</td><td>{fmt(f[-1][1])} TL ({E(f[-1][0])})</td><td>{len(f)}</td></tr>"
         o += "</table>"
     return o
-urls.append(page("/fiyatlar/", f"Hangi ürün hangi markette kaça? {tr_date(LAST)} | Enflasyonmetre", "Ürün adını yaz, BİM, A101, Şok, Migros, CarrefourSA, Tarım Kredi ve Hakmar fiyatlarını yan yana gör.", open("fiyatlar.html", encoding="utf-8").read() + statik_liste()))
+urls.append(page("/fiyatlar/", f"Hangi ürün hangi markette kaça? {tr_date(LAST)} | Enflasyonmetre", "Ürün adını yaz, BİM, A101, Şok, Migros, CarrefourSA, Tarım Kredi ve Hakmar fiyatlarını yan yana gör.", open("fiyatlar.html", encoding="utf-8").read().replace("__IKV__", IKV) + statik_liste()))
 
 # fiş okuma ve üye sayfası (fis_acik.txt varsa yayında)
 GIZ_FIS = """<h2>Fiş okuma</h2><p>Yüklediğin fiş fotoğrafı okunmak üzere Google Gemini veya Mistral servisine gönderilir. Bu servislerin ücretsiz sürümleri gelen görselleri ürünlerini geliştirmek için kullanabilir. @@RES@@ Kart numarası, ad ve telefon gibi bilgilerin üstünü kapatmanı öneririz.</p>
@@ -467,7 +475,7 @@ nfiyat, nurun = len(D["products"]), len({p["id"].split("|")[0] if p["id"].starts
 tam = lambda n: f"{n:,}".replace(",", ".")
 urls.append(page("/metodoloji/", "Metodoloji: endeks nasıl hesaplanıyor? | Enflasyonmetre", "Fiyatlar nereden geliyor, endeks nasıl hesaplanıyor, resmi TÜFE'den farkı ne? Veri kaynakları, ağırlıklar ve sınırlar.",
     f"""<h1>Metodoloji</h1><p class='lead'>{tr_date(LAST)} itibarıyla {len(all_items)} kalemde {tam(nurun)} ürün için {tam(nfiyat)} fiyat izleniyor.</p>
-<h2>Veri kaynakları</h2><p>Market fiyatları TÜBİTAK BİLGEM'in Market Fiyatı servisinden (marketfiyati.org.tr), akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Elektrik, su, doğal gaz, ulaşım ve benzeri kalemlerde resmi tarifeler ve haber kaynakları kullanılır; bir tarife değişikliği en az iki kaynakta doğrulanmadan işlenmez.{' ' + ' ve '.join(EK) + ' fiyatları zincirin kendi internet sitesinden alınır, karşılaştırmalarda kullanılır ama endeks hesabına girmez.' if EK else ''}{' Okurların okuttuğu market fişlerindeki fiyatlar da kullanılır: son ' + str(zincir.FIS_GUN) + ' güne ait, toplamı tutan ve olağan aralıktaki fiyatlar, o marketin fiyatını kendimiz toplamıyorsak tarihiyle birlikte karşılaştırmaya eklenir. Bu fiyatlar da endeks hesabına girmez.' if FIS else ''}</p>
+<h2>Veri kaynakları</h2><p>Market fiyatları kamuya açık market fiyatı verilerinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Elektrik, su, doğal gaz, ulaşım ve benzeri kalemlerde resmi tarifeler ve haber kaynakları kullanılır; bir tarife değişikliği en az iki kaynakta doğrulanmadan işlenmez.{' ' + ' ve '.join(EK) + ' fiyatları zincirin kendi internet sitesinden alınır, karşılaştırmalarda kullanılır ama endeks hesabına girmez.' if EK else ''}{' Okurların okuttuğu market fişlerindeki fiyatlar da kullanılır: son ' + str(zincir.FIS_GUN) + ' güne ait, toplamı tutan ve olağan aralıktaki fiyatlar, o marketin fiyatını kendimiz toplamıyorsak tarihiyle birlikte karşılaştırmaya eklenir. Bu fiyatlar da endeks hesabına girmez.' if FIS else ''}</p>
 <h2>Kalem endeksi</h2><p>Her ürünün birim fiyatı (kg, litre veya adet) kendi önceki fiyatıyla karşılaştırılır. Kalem endeksi bu oranların geometrik ortalamasıyla zincirlenir (Jevons yöntemi).</p>
 <h2>Genel endeks</h2><p>Kalemler, TÜİK'in 2026 harcama grubu ağırlıklarıyla birleştirilir (Laspeyres yöntemi). Sosyal grup endekslerinde o grubun harcama ağırlıkları kullanılır. Baz tarih {tr_date(M['base'])} = 100'dür.</p>
 <h2>Eksik veri</h2><p>Bir ürün o gün okunamazsa fiyatı, kalemin o günkü ortalama değişimiyle tahmin edilir. Ürün geri geldiğinde gerçek fiyat bu tahminle karşılaştırılır.</p>
@@ -512,7 +520,7 @@ def okur_html(n):
     return "<h2>Son okutulan fişlerden</h2><p>Okurların kendi fişlerinden gelen gerçek fiyatlar.</p><div class='oks'>" + "".join(sat(*x) for x in L) + "</div>"
 if FIS and YAYIN: urls.append(page("/fisler/", "Yayınlanan market fişleri: kim nerede ne ödedi? | Enflasyonmetre", "Okurların yayınladığı gerçek market fişleri: ne aldılar, kaça aldılar, başka markette kaça gelirdi? Sen de fişini yayınla, yorum yap.", _s(open("fisler.html", encoding="utf-8").read()).replace("__OKUR__", okur_html(12)).replace("__RELAY__", RL)))
 def onceki(p): return p["p"] / (1 + p["ch"] / 100)
-dg = [p for p in DEG if p.get("img") and not p["not_"].startswith("dün")]
+dg = [p for p in DEG if not p["not_"].startswith("dün")]
 def sec(a, n):
     """Her kalemden ve art arda aynı zincirden en çok birkaç ürün: liste tek markete dönmesin."""
     out, k, m = [], set(), defaultdict(int)
@@ -523,9 +531,9 @@ def sec(a, n):
 ucuz = sec(sorted((p for p in dg if p["ch"] <= -3), key=lambda p: p["ch"]), 6)
 zam = sec(sorted((p for p in dg if p["ch"] >= 3 and not (p["not_"] == "kampanya bitti")), key=lambda p: -p["ch"]), 6)
 def kr(p, cls=""):
-    return f'<a class="kr {cls}" href="/urun/{slug(p["i"])}/">{resim(p["img"], p["n"])}<span><h3>{E(p["n"])}</h3><small>{E(p["m"])}, {"%" + fmt(abs(p["ch"]), 0)} {"ucuzladı" if p["ch"] < 0 else "pahalandı"}</small><b>{fmt(p["p"])} TL</b><s>{fmt(onceki(p))}</s></span></a>'
+    return f'<a class="kr {cls}" href="/urun/{slug(p["i"])}/">{resim(p["i"])}<span><h3>{E(p["n"])}</h3><small>{E(p["m"])}, {"%" + fmt(abs(p["ch"]), 0)} {"ucuzladı" if p["ch"] < 0 else "pahalandı"}</small><b>{fmt(p["p"])} TL</b><s>{fmt(onceki(p))}</s></span></a>'
 def tk(p, bas):
-    return f'<a class="tk" href="/urun/{slug(p["i"])}/">{resim(p["img"], p["n"])}<span><small>{bas}: {E(p["m"])}</small><b>{E(p["n"])}</b>{fmt(onceki(p))} TL yerine <strong>{fmt(p["p"])} TL</strong></span></a>'
+    return f'<a class="tk" href="/urun/{slug(p["i"])}/">{resim(p["i"])}<span><small>{bas}: {E(p["m"])}</small><b>{E(p["n"])}</b>{fmt(onceki(p))} TL yerine <strong>{fmt(p["p"])} TL</strong></span></a>'
 def graf(s):
     v = [r["v"] for r in s][-60:]; lo, hi = min(v), max(v); pad = max((hi - lo) * .2, .1); lo -= pad; hi += pad
     X = lambda i: 20 + i * (520 / max(len(v) - 1, 1)); Y_ = lambda a: 170 - (a - lo) / (hi - lo) * 140
@@ -616,7 +624,7 @@ urls.append(page("/gida-enflasyonu/", f"Gıda enflasyonu {ayyaz(sonay)}: aylık 
 urls.append(page("/hakkinda/", "Hakkında: Enflasyonmetre nedir, kim yapıyor? | Enflasyonmetre", "Enflasyonmetre nedir, fiyatlar nereden geliyor, siteyi kim yapıyor? Bağımsız ve ücretsiz günlük fiyat takip sitesi.",
     f"""<h1>Enflasyonmetre hakkında</h1><p class='lead'>Enflasyonmetre, Türkiye'de fiyatların günden güne nasıl değiştiğini gösteren bağımsız ve ücretsiz bir sitedir.</p>
 <h2>Ne yapıyoruz?</h2><p>Her gün {SAAT}'da {tam(nurun)} ürünün fiyatını otomatik topluyoruz. Bu fiyatlardan günlük bir endeks hesaplıyor, aynı ürünün hangi markette daha ucuz olduğunu gösteriyor ve en ucuz sepeti kuruyoruz.</p>
-<h2>Fiyatlar nereden geliyor?</h2><p>Market fiyatları TÜBİTAK BİLGEM'in Market Fiyatı servisinden (marketfiyati.org.tr), akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Resmi enflasyon oranları TÜİK'e aittir. Ayrıntı <a href='/metodoloji/'>metodoloji sayfasında</a>.</p>
+<h2>Fiyatlar nereden geliyor?</h2><p>Market fiyatları kamuya açık market fiyatı verilerinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Resmi enflasyon oranları TÜİK'e aittir. Ayrıntı <a href='/metodoloji/'>metodoloji sayfasında</a>.</p>
 <h2>Neye dikkat etmelisin?</h2><p>Market fiyatları İstanbul Kadıköy çevresindeki şubelerdendir, senin şubende farklı olabilir. Endeks {tr_date(M['base'])} tarihinde başladı ve resmi istatistik değildir.</p>
 <h2>Kim yapıyor?</h2><p>Siteyi <a href='https://sinandemir.net/' rel='author'>Sinan Demir</a> hazırlıyor. Hatalı bir fiyat gördüysen <a href='/iletisim/'>bize yaz</a>.</p>"""))
 
@@ -657,7 +665,7 @@ urls += yazilar.uret(page, tr_date, SITE)
 home += "<h2>Yazılar</h2><ul>" + "".join(f"<li><a href='/yazilar/{y[0]}/'>{E(y[1])}</a></li>" for y in yazilar.Y[:5]) + "</ul><p><a href='/yazilar/'>Bütün yazılar</a></p>"
 home += "<h2>En çok merak edilen fiyatlar</h2><p class='pop'>" + "".join(f"<a href='/urun/{slug(x)}/'>{E(x)} fiyatları</a>" for x in pop) + "</p>"
 home += "<h2>Sık sorulan sorular</h2><div class='sss'>" + "".join(f"<details><summary>{E(q)}</summary><p>{a}</p></details>" for q, a in qa) + "</div>"
-home += alt() + f"""<p class="foot">Son güncelleme: {tr_date(LAST)}. Market fiyatları İstanbul Kadıköy çevresindeki şubelerdendir; kaynak TÜBİTAK BİLGEM Market Fiyatı servisi. Bu site resmi istatistik değildir.<br>Bu site <a href="https://sinandemir.net/" rel="author">Sinan Demir</a> tarafından yapıldı · <a href="https://sinandemir.net/">sinandemir.net</a></p></div>"""
+home += alt() + f"""<p class="foot">Son güncelleme: {tr_date(LAST)}. Market fiyatları İstanbul Kadıköy çevresindeki şubelerdendir; kaynak kamuya açık market fiyatı verileri. Bu site resmi istatistik değildir.<br>Bu site <a href="https://sinandemir.net/" rel="author">Sinan Demir</a> tarafından yapıldı · <a href="https://sinandemir.net/">sinandemir.net</a></p></div>"""
 home_ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Enflasyonmetre", "alternateName": ["Enflasyon Metre", "enflasyonmetre.online"], "url": SITE + "/", "inLanguage": "tr", "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": SITE + "/fiyatlar/?q={q}"}, "query-input": "required name=q"}},
            {"@context": "https://schema.org", "@type": "Organization", "name": "Enflasyonmetre", "url": SITE + "/", "logo": SITE + "/assets/icon-512.png", "founder": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/"}}, faq_ld(qa),
            {"@context": "https://schema.org", "@type": "Dataset", "name": "Enflasyonmetre günlük fiyat endeksi", "description": "Türkiye için bağımsız günlük tüketici fiyat endeksi: genel, harcama grubu, kalem, market ve sosyal grup bazında.",
