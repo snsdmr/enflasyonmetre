@@ -1,82 +1,56 @@
-"""Aktüel katalog arşivi: marketlerin broşür görselleri ve kampanya fiyatları, tarih tarih saklanır."""
-import json, os, html, re
-from collections import defaultdict
+"""Aktüel katalog rehberi: her firmanın kendi yayınladığı güncel kataloğuna bağlantı verir.
+Katalog görseli ya da fiyatı kopyalanmaz, saklanmaz; broşürlerin hakları firmalara aittir."""
+import html, os
 
-ARSIV = "aktuel_arsiv.json"
+# (grup, ad, yayın düzeni / içerik, resmi adres)
+FIRMA = [
+ ("Marketler", "BİM", "Aktüel afişleri gün gün yayınlanır; salı ve cuma ürünleri ayrı afiştedir.", "https://www.bim.com.tr/Categories/680/afisler.aspx"),
+ ("Marketler", "A101", "Aldın Aldın perşembe başlar. Haftanın Yıldızları cumartesiden cumaya geçerlidir.", "https://www.a101.com.tr/afisler"),
+ ("Marketler", "Şok", "Haftanın Fırsatları çarşamba yenilenir. Sayfadan PDF olarak indirilebilir.", "https://kurumsal.sokmarket.com.tr/tr"),
+ ("Marketler", "Migros", "Migroskop Dijital: güncel katalog ve Money kart indirimleri.", "https://migroskop.migros.com.tr/migroskop"),
+ ("Marketler", "CarrefourSA", "Dönem kataloğu, özel gün ve gurme katalogları.", "https://www.carrefoursa.com/kataloglar"),
+ ("Marketler", "Tarım Kredi", "Haftalık ve hafta sonu kampanyaları.", "https://www.tkkoop.com.tr/haftalik-kampanyalar"),
+ ("Marketler", "Hakmar", "İndirim bülteni; hafta sonu ve aylık kampanyalar.", "https://hakmar.com.tr/indirim/"),
+ ("Marketler", "Hakmar Express", "Salı ve perşembe aktüelleri ayrı kataloglarda.", "https://hakmarexpress.com.tr/kataloglar"),
+ ("Marketler", "Happy Center", "İndirim bülteni.", "https://www.happycenter.com.tr/kurumsal/indirim-bulteni/indirim-bulteni"),
+ ("Marketler", "Onur Market", "Bölgeye göre ayrı insertler. Önce şehrini seç.", "https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz"),
+ ("Toptan satış", "Metro", "Dönem katalogları.", "https://www.metro-tr.com/promosyonlar"),
+ ("Toptan satış", "Bizim Toptan", "Ev ve ofis, bakkal ve restoran için ayrı indirim katalogları.", "https://kurumsal.bizimtoptan.com.tr/"),
+ ("Kişisel bakım", "Gratis", "Ürün kataloğu.", "https://www.gratis.com/gratis-katalog"),
+ ("Kişisel bakım", "Watsons", "Aylık katalog. PDF olarak indirilebilir.", "https://katalog.watsons.com.tr/"),
+ ("Kişisel bakım", "Rossmann", "Makyaj, kişisel bakım ve ev için aylık kataloglar.", "https://www.rossmann.com.tr/kataloglar"),
+ ("Ev ve elektronik", "Bauhaus", "Kampanya dergisi.", "https://www.bauhaus.com.tr/dergilerimiz"),
+ ("Ev ve elektronik", "Teknosa", "Güncel kampanyalar ve koşulları.", "https://www.teknosa.com/kampanyalar/"),
+]
+ESKI = ("bim", "bizim-toptan", "file", "onur-market", "diger-kataloglar", "kataloglar-derleme", "hakmar", "a101", "migros")   # kaldırılan arşiv sayfaları
 CSS = """<style>
-.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:18px 0}
-.kk{background:#fff;border:2px solid #14161f;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.kk h2{margin:0;font-size:1.3rem}.kk .tr{color:#5b6170;font-size:14px;font-weight:600}
-.kg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kg a{display:block;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#f1f2f6;border:1px solid #dfe2ea}
-.kg img{width:100%;height:100%;object-fit:cover;display:block}
-.kg.b{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.ku{list-style:none;margin:0;padding:0;font-size:14.5px}.ku li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eceef3}
-.ku b{white-space:nowrap}.kk .btn{align-self:flex-start;font-size:15px;padding:9px 18px;min-height:0}
-.kd{margin:26px 0 8px;padding-top:14px;border-top:2px solid #14161f}.kn{background:#fff6cf;border-radius:12px;padding:12px 16px;font-weight:600}
-.kf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.kf a{border:2px solid #14161f;border-radius:99px;padding:6px 14px;font-weight:700;text-decoration:none;color:#14161f;background:#fff}
+.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px;margin:16px 0}
+.kk{background:#fff;border:2px solid #14161f;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.kk h3{margin:0;font-size:1.25rem}.kk p{margin:0;flex:1;font-size:15px}.kk .btn{align-self:flex-start;font-size:15px;padding:10px 18px;min-height:44px}
+.kf{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.kf a{border:2px solid #14161f;border-radius:99px;padding:8px 14px;font-weight:700;text-decoration:none;color:#14161f;background:#fff}
 </style>"""
 
-def _gorsel_mi(u):
-    l = u.lower()
-    return u.startswith("http") and not re.search(r"logo|icon|ikon|\.svg|sprite|favicon|avatar|social|payment|app-?store|google-?play", l)
-
-def _birlestir(yeni):
-    A = json.load(open(ARSIV, encoding="utf-8")) if os.path.exists(ARSIV) else []
-    gor = {(r[0], r[1], r[2], r[3], r[5]) for r in A}
-    for r in yeni:
-        if len(r) < 6 or r[2] not in ("görsel", "ürün"): continue
-        if r[2] == "görsel" and not _gorsel_mi(r[5]): continue
-        k = (r[0], r[1], r[2], r[3], r[5])
-        if k not in gor: gor.add(k); A.append(r[:6])
-    A.sort(key=lambda r: (r[0], r[1]))
-    json.dump(A, open(ARSIV, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    return A
-
-def _tl(p):
-    return ("{:,.2f}".format(p).replace(",", "X").replace(".", ",").replace("X", ".") + " TL") if isinstance(p, (int, float)) and p else ""
-
-def _galeri(gs, n, buyuk=False):
-    return f'<div class="kg{" b" if buyuk else ""}">' + "".join(
-        f'<a href="{html.escape(g[5])}" target="_blank" rel="noopener nofollow"><img src="{html.escape(g[5])}" alt="{html.escape(g[3] or g[1] + " aktüel ürün")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' for g in gs[:n]) + "</div>"
-
-def _urunler(us, n):
-    return '<ul class="ku">' + "".join(f"<li><span>{html.escape(u[3])}</span><b>{_tl(u[4])}</b></li>" for u in us[:n]) + "</ul>"
-
 def uret(D, page, slug, tr_date):
-    import functools
-    page = functools.partial(page, zayif=True)   # broşürler marketlere ait: Google'a ve reklama kapalı
-    A = _birlestir(D.get("aktuel") or [])
-    urls = []
-    if not A:
-        urls.append(page("/kataloglar/", "Aktüel kataloglar | Enflasyonmetre", "Marketlerin aktüel katalog ve broşürleri günlük olarak arşivlenir.",
-            CSS + "<h1>Aktüel kataloglar</h1><p class='kn'>Katalog arşivi yeni başladı. Marketlerin broşürleri her gün toplanıyor, ilk kataloglar yakında burada.</p>"))
-        return urls
-    M = defaultdict(lambda: defaultdict(list))
-    for r in A: M["Diğer kataloglar" if r[1].startswith("Kataloglar") else r[1]][r[0]].append(r)
-    kart, sira = [], sorted(M, key=lambda m: max(M[m]), reverse=True)
-    for m in sira:
-        son = max(M[m]); rs = M[m][son]
-        gs = [r for r in rs if r[2] == "görsel"]; us = [r for r in rs if r[2] == "ürün"]
-        ms = slug(m)
-        kart.append(f'<article class="kk"><h2>{html.escape(m)}</h2><div class="tr">Son katalog: {tr_date(son)} · {len(M[m])} tarihli arşiv</div>'
-                    + (_galeri(gs, 6) if gs else "") + (_urunler(us, 8) if us else "")
-                    + f'<a class="btn" href="/kataloglar/{ms}/">{html.escape(m)} kataloğunu aç</a></article>')
-        # market sayfası: tarih tarih arşiv
-        gov = []
-        for t in sorted(M[m], reverse=True):
-            g2 = [r for r in M[m][t] if r[2] == "görsel"]; u2 = [r for r in M[m][t] if r[2] == "ürün"]
-            gov.append(f'<h2 class="kd" id="t{t}">{tr_date(t)}</h2>' + (_galeri(g2, 60, True) if g2 else "") + (_urunler(u2, 300) if u2 else ""))
-        tarihler = '<div class="kf">' + "".join(f'<a href="#t{t}">{tr_date(t)}</a>' for t in sorted(M[m], reverse=True)[:30]) + "</div>"
-        urls.append(page(f"/kataloglar/{ms}/", f"{m} aktüel katalog ve broşür arşivi | Enflasyonmetre",
-            f"{m} aktüel ürünleri, broşürleri ve kampanya fiyatları. Son katalog {tr_date(son)}; geçmiş kataloglar tarih tarih arşivde.",
-            CSS + f"<h1>{html.escape(m)} aktüel katalog</h1><p>{html.escape(m)} kampanya ve broşür sayfasından her gün kopyalanan görseller ve fiyatlar. Görsele tıklayınca büyük hâli açılır.</p>"
-            + tarihler + "".join(gov) + '<p class="kn">Görseller ve fiyatlar marketlerin kendi sayfalarından alınır; güncel kampanya koşulları için marketin sitesine bak.</p>',
-            crumbs=(("Aktüel kataloglar", "/kataloglar/"),)))
-    gun = sorted({r[0] for r in A})
-    govde = (CSS + "<h1>Aktüel kataloglar</h1>"
-        f"<p>BİM, A101, Şok, Migros, CarrefourSA, Hakmar, File ve diğer marketlerin aktüel katalog ve broşürlerini her gün topluyoruz. Değişen kataloglar tarihiyle arşive giriyor; böylece hangi gün hangi markette ne kampanya olduğunu geriye dönük görebilirsin. Arşiv {tr_date(gun[0])} tarihinden beri tutuluyor.</p>"
-        '<div class="kf">' + "".join(f'<a href="/kataloglar/{slug(m)}/">{html.escape(m)}</a>' for m in sira) + "</div>"
-        + '<div class="kt">' + "".join(kart) + "</div>")
-    urls.insert(0, page("/kataloglar/", "Aktüel kataloglar ve broşür arşivi | Enflasyonmetre",
-        "BİM, A101, Şok, Migros ve diğer marketlerin aktüel katalog ve broşürleri. Her gün güncellenen, tarih tarih saklanan katalog arşivi.", govde))
-    return urls
+    E = html.escape
+    gr = []
+    for f in FIRMA:
+        if f[0] not in gr: gr.append(f[0])
+    b = (CSS + f"<h1>Aktüel kataloglar</h1><p class='lead'>{len(FIRMA)} firmanın katalog sayfası tek yerde. Düğme firmanın kendi sitesini açar, yani firma yeni kataloğu yayınladığında sen de onu görürsün.</p>"
+         + '<div class="kf">' + "".join(f'<a href="#{slug(g)}">{E(g)}</a>' for g in gr) + "</div>")
+    for g in gr:
+        b += f'<h2 id="{slug(g)}">{E(g)}</h2><div class="kt">' + "".join(
+            f'<article class="kk" id="{slug(a)}"><h3>{E(a)}</h3><p>{E(t)}</p><a class="btn" href="{E(u)}" target="_blank" rel="noopener" aria-label="{E(a)} kataloğunu aç (yeni sekme)">Kataloğu aç</a></article>'
+            for x, a, t, u in FIRMA if x == g) + "</div>"
+    b += ("<h2>Katalog fiyatı gerçekten ucuz mu?</h2><p>Katalogda yer alması bir ürünün en ucuz fiyatta olduğu anlamına gelmez. Almadan önce üç şeye bak:</p>"
+          "<ol><li>Aynı ürün başka markette kaça? <a href='/fiyatlar/'>Fiyat aramada</a> marketleri yan yana görebilirsin.</li>"
+          "<li>Kampanyadan önce kaçtı? Aynı sayfada tarih seçerek eski fiyatına bakabilirsin.</li>"
+          "<li>Kilo ya da litre fiyatı ne? <a href='/yazilar/buyuk-paket-ucuz-mu/'>Büyük paket her zaman ucuz değil</a>.</li></ol>"
+          "<p>Kampanya koşulları, stok ve geçerli şubeler firmaya aittir. Enflasyonmetre'nin bu firmalarla ortaklığı yoktur.</p>")
+    url = page("/kataloglar/", "Aktüel kataloglar: BİM, A101, Şok ve diğerleri | Enflasyonmetre",
+               "BİM, A101, Şok, Migros, CarrefourSA ve daha fazlası: 19 firmanın güncel aktüel kataloğuna tek sayfadan ulaş.".replace("19", str(len(FIRMA))), b, reklam=False)
+    for s in ESKI:
+        d = {s: s}.get(s) if any(slug(f[1]) == s for f in FIRMA) else ""
+        hedef = "/kataloglar/" + (f"#{d}" if d else "")
+        os.makedirs(f"kataloglar/{s}", exist_ok=True)
+        open(f"kataloglar/{s}/index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><title>Yönlendiriliyor</title><meta name="robots" content="noindex"><link rel="canonical" href="https://enflasyonmetre.online/kataloglar/"><meta http-equiv="refresh" content="0;url={hedef}"><a href="{hedef}">Aktüel kataloglar</a></html>')
+    return [url]
