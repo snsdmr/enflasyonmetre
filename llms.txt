@@ -13,4 +13,3 @@
 - [Gıda enflasyonu](https://enflasyonmetre.online/gida-enflasyonu/)
 - [Harcama grupları](https://enflasyonmetre.online/gruplar/)
 - [Metodoloji](https://enflasyonmetre.online/metodoloji/)
-- [Ham veri (JSON)](https://enflasyonmetre.online/data.json)
