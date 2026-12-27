@@ -28,7 +28,7 @@ var t0=d.hidden?0:Date.now(),acik=!d.hidden;
 function isaret(t){var id=oku('sessionStorage','enf_id');if(!id){id=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,20);yaz('sessionStorage','enf_id',id)}
 if(t!='cik'&&!w.enf_say){w.enf_say=1;yaz('sessionStorage','enf_n',(+oku('sessionStorage','enf_n')||0)+1)}
 var r='';try{r=new URL(oku('sessionStorage','enf_ref')).hostname}catch(e){}
-var v=new URLSearchParams({s:'enflasyonmetre.online',t:t,id:id,p:location.pathname,r:r,c:/Mobi|Android|iPhone|iPad/i.test(n.userAgent)?'m':'b',n:oku('sessionStorage','enf_n')||1,sn:Math.round((+oku('sessionStorage','enf_ms')||0)/1000)}),u='https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec';
+var v=new URLSearchParams({s:'enflasyonmetre.online',t:t,id:id,p:location.pathname,r:r,cz:/Mobi|Android|iPhone|iPad/i.test(n.userAgent)?'m':'b',n:oku('sessionStorage','enf_n')||1,sn:Math.round((+oku('sessionStorage','enf_ms')||0)/1000)}),u='https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec';
 try{if(!n.sendBeacon||!n.sendBeacon(u,v))fetch(u,{method:'POST',mode:'no-cors',body:v,keepalive:true})}catch(e){}}
 function kapan(){if(!acik)return;acik=false;yaz('sessionStorage','enf_ms',(+oku('sessionStorage','enf_ms')||0)+Date.now()-t0);if(bitti)isaret('cik')}
 function ac(){if(acik)return;acik=true;t0=Date.now();if(bitti)isaret('dev')}
