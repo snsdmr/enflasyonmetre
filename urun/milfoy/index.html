@@ -22,7 +22,17 @@ var bitti=0,olay=['pointerdown','pointermove','touchstart','wheel','scroll','key
 function basla(){if(bitti)return;bitti=1;clearTimeout(sayac);olay.forEach(function(o){w.removeEventListener(o,basla,true)});
 var ilk=oku('sessionStorage','enf_ok')!=='1',ay={};if(ilk){yaz('sessionStorage','enf_ok','1');var r=oku('sessionStorage','enf_ref');if(r)ay.page_referrer=r}
 gtag('js',new Date());gtag('config',ID,ay);var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;d.head.appendChild(s);
-if(ilk&&oku('sessionStorage','ntfy_sent')===null){yaz('sessionStorage','ntfy_sent','1');new Image().src='https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec?s=enflasyonmetre.online&p='+encodeURIComponent(location.pathname)+'&r='+encodeURIComponent(oku('sessionStorage','enf_ref')||'')}}
+isaret(oku('sessionStorage','enf_id')?'dev':'gir')}
+/* Site sahibine ziyaret bildirimi: rastgele oturum numarası, sayfa, geldiği site, cihaz türü ve ekranda açık kalan süre. IP ya da kimlik yollanmaz. */
+var t0=d.hidden?0:Date.now(),acik=!d.hidden;
+function isaret(t){var id=oku('sessionStorage','enf_id');if(!id){id=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,20);yaz('sessionStorage','enf_id',id)}
+if(t!='cik'&&!w.enf_say){w.enf_say=1;yaz('sessionStorage','enf_n',(+oku('sessionStorage','enf_n')||0)+1)}
+var r='';try{r=new URL(oku('sessionStorage','enf_ref')).hostname}catch(e){}
+var v=new URLSearchParams({s:'enflasyonmetre.online',t:t,id:id,p:location.pathname,r:r,c:/Mobi|Android|iPhone|iPad/i.test(n.userAgent)?'m':'b',n:oku('sessionStorage','enf_n')||1,sn:Math.round((+oku('sessionStorage','enf_ms')||0)/1000)}),u='https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec';
+try{if(!n.sendBeacon||!n.sendBeacon(u,v))fetch(u,{method:'POST',mode:'no-cors',body:v,keepalive:true})}catch(e){}}
+function kapan(){if(!acik)return;acik=false;yaz('sessionStorage','enf_ms',(+oku('sessionStorage','enf_ms')||0)+Date.now()-t0);if(bitti)isaret('cik')}
+function ac(){if(acik)return;acik=true;t0=Date.now();if(bitti)isaret('dev')}
+d.addEventListener('visibilitychange',function(){d.hidden?kapan():ac()});w.addEventListener('pagehide',kapan);w.addEventListener('pageshow',function(e){if(e.persisted)ac()});
 if(oku('sessionStorage','enf_ok')=='1'){basla();return}
 olay.forEach(function(o){w.addEventListener(o,basla,{capture:true,passive:true})});
 function say(){clearTimeout(sayac);if(!d.hidden)sayac=setTimeout(basla,15000)}d.addEventListener('visibilitychange',say);say()})();</script>
