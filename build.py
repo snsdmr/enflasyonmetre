@@ -61,8 +61,8 @@ def latest(t, n):
 # fiyat asistanı düğmesi: kod ve veri ancak düğmeye basınca iner
 RELAY_SOR = open("relay_fis.txt").read().strip() if os.path.exists("relay_fis.txt") else ""
 _av = __import__("hashlib").md5(b"".join(open(f"assets/{x}.js", "rb").read() for x in ("asistan", "asistan-beyin"))).hexdigest()[:8]
-ASIS = f"""<button id="asb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg>Fiyat sor</button><script>(function(){{var b=document.getElementById('asb'),y=0;function ac(){{if(window.Asis)return Asis.ac();if(y)return;y=1;['asistan-beyin','asistan'].forEach(function(x){{var s=document.createElement('script');s.async=false;s.src='/assets/'+x+'.js?v={_av}';if(x=='asistan')s.onload=function(){{Asis.kur('{RELAY_SOR}');if(document.getElementById('asis-sayfa'))Asis.sayfa();else Asis.ac()}};s.onerror=function(){{y=0}};document.head.appendChild(s)}})}}
-b.onclick=ac;if(document.getElementById('asis-sayfa')){{b.hidden=true;b.style.display='none';ac()}}}})()</script>""" if os.path.exists("sor_acik.txt") and RELAY_SOR else ""
+ASIS = f"""<button id="asb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg>Fiyat sor</button><script>(function(){{var b=document.getElementById('asb'),y=0;function ac(){{if(window.Asis)return Asis.ac();if(y)return;y=1;['asistan-beyin','asistan'].forEach(function(x){{var s=document.createElement('script');s.async=false;s.src='/assets/'+x+'.js?v={_av}';if(x=='asistan')s.onload=function(){{Asis.kur('{RELAY_SOR}');Asis.ac()}};s.onerror=function(){{y=0}};document.head.appendChild(s)}})}}
+b.onclick=ac;[].forEach.call(document.querySelectorAll('[data-sor]'),function(x){{x.onclick=ac}});if(location.pathname=='/sor/'&&innerWidth>600)ac()}})()</script>""" if os.path.exists("sor_acik.txt") and RELAY_SOR else ""
 SNIP = open("snippet.html", encoding="utf-8").read() if os.path.exists("snippet.html") else ""
 
 OG = SITE + "/assets/og.png"
