@@ -107,10 +107,10 @@ F.enflasyon=(V,q)=>{const S=V.S,a=q.tarih&&V.I[q.tarih.slice(0,7)]?q.tarih.slice
 F.emekli_zammi=(V,q)=>{const Z=V.Z,m=q.maas;return[P(`${Z.ay} zammı ${Z.kesin?'':'şimdilik '}SSK ve Bağ-Kur emeklisi için **${yz(Z.e,2)}**${Z.m!=null?`, memur ve memur emeklisi için **${yz(Z.m,2)}**`:''}.${Z.kesin?'':` Kesin oran ${Z.gun} günü belli olacak.`}`),...(m?[Tb(['','Zamlı tutar'],[['SSK, Bağ-Kur',tam(m*(1+Z.e/100))],...(Z.m!=null?[['Memur',tam(m*(1+Z.m/100))]]:[])])]:[]),L(['Zam hesaplama','/emekli-zammi/'])]};
 F.kira=(V,q)=>{const k=q.kira||q.tutar;return[P(`${V.KR[0]} ayında yenilenen kiralarda artış tavanı **${yz(V.KR[1],2)}**.`+(k?` ${tam(k)} kira en fazla **${tam(k*(1+V.KR[1]/100))}** olur.`:'')),L(['Kira artışı hesaplama','/kira-artis-orani/'])]};
 const OR=['Bu ay en çok ne pahalandı?','Hangi markete gideyim?','2 kg domates nerede ucuz?','Maaşım yeter mi?'];
-F.selam=()=>[P('Merhaba. Fiyat, market, akaryakıt, maaş ve enflasyon sorularını sitenin kendi verisiyle yanıtlıyorum.'),C(...OR)];
-F.tahmin=()=>[P('Geleceğe dair fiyat tahmini yapmıyorum, yalnızca kayıtlı fiyatlara bakıyorum.'),C('Bu ay en çok ne pahalandı?')];
-F.konu_disi=()=>[P('Buna cevap veremem. Yalnızca fiyat, market, akaryakıt, maaş, kira ve enflasyon sorularına bakıyorum.'),C(...OR.slice(0,3))];
-F.belirsiz=()=>[P('Tam anlayamadım. Ürün adını ya da ne hesaplamak istediğini biraz daha açık yazar mısın?'),C(...OR)];
+F.selam=()=>[P('Ben **Pinti**. Senin paranı senden çok düşünürüm.'),P('Ne kaç para, nerede ucuz, geçen hafta kaçtı, maaşın yeter mi? Sor, sitenin güncel fiyatlarıyla hesaplayayım.'),C(...OR)];
+F.tahmin=()=>[P('Fal bakmam, fiş bakarım. Gelecek fiyatı bilemem, yalnızca kayıtlı fiyatları söylerim.'),C('Bu ay en çok ne pahalandı?')];
+F.konu_disi=()=>[P('Ona kafa yormam, bedava bile olsa. Ben yalnızca fiyat, market, akaryakıt, maaş, kira ve enflasyona bakarım.'),C(...OR.slice(0,3))];
+F.belirsiz=()=>[P('Kelimeden de kısmışsın, tam anlayamadım. Ürün adını ya da ne hesaplamak istediğini biraz daha açık yazar mısın?'),C(...OR)];
 K.cevap=(V,q)=>{const f=Object.prototype.hasOwnProperty.call(F,q.niyet)?F[q.niyet]:F.belirsiz;try{return f(V,q)}catch(e){return F.belirsiz()}};
 /* --- 1.000 ve üstü tutarlar cihazdan çıkmaz: yapay zekâya #1, #2 diye gider, cevap gelince yerine konur --- */
 const say=s=>{s=String(s).trim();if(/^\d{1,3}([.\s]\d{3})+(,\d+)?$/.test(s))s=s.replace(/[.\s]/g,'');return parseFloat(s.replace(',','.'))||0};
