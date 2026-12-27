@@ -2,6 +2,7 @@
 // Sayfa üç işaret yollar: gir (ilk gerçek hareket), dev (başka sayfaya geçti ya da geri döndü), cik (sayfadan ayrıldı).
 // Site sahibinin cihazları ve otomatik tarayıcılar zaten hiç işaret yollamaz.
 // TG_TOKEN ve TG_CHAT betik özelliği varsa: Telegram'a girişte mesaj, çıkışta aynı mesaja süre yazılır.
+// (Dikkat: 'c' ve 'sid' parametre adları Apps Script'e ayrılmıştır, kullanılırsa istek 405 ile reddedilir.)
 // Yoksa: ziyaret bitince tek e-posta. Aynı günün e-postaları tek konuşmada toplanır.
 var ZIYARET_ON = true;
 var GUNLUK_TEK = 40;   // günde bu kadar ziyaretten sonra onar onar özetlenir (e-posta kotası dolmasın)
@@ -20,7 +21,7 @@ function ziyaret_(p) {
       var s = JSON.parse(P.getProperty('SAYAC') || '{}');
       if (s.g !== gun) s = { g: gun, n: 0 };
       s.n++; P.setProperty('SAYAC', JSON.stringify(s));
-      z = { no: s.n, g: gun, saat: Utilities.formatDate(new Date(), 'Europe/Istanbul', 'HH:mm'), ilk: temiz(p.p, 120) || '/', r: temiz(p.r, 80), c: p.c === 'm' ? 'telefon' : 'bilgisayar', sn: 0, n: 1, v: 0 };
+      z = { no: s.n, g: gun, saat: Utilities.formatDate(new Date(), 'Europe/Istanbul', 'HH:mm'), ilk: temiz(p.p, 120) || '/', r: temiz(p.r, 80), c: p.cz === 'm' ? 'telefon' : 'bilgisayar', sn: 0, n: 1, v: 0 };
     }
     z.sn = Math.max(z.sn, Math.min(parseInt(p.sn, 10) || 0, 14400));
     z.n = Math.max(z.n, Math.min(parseInt(p.n, 10) || 1, 200));
