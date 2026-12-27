@@ -1,0 +1,17 @@
+name: TUFE deneme
+on:
+  push:
+    branches: [tufe-deneme]
+    paths: ['tufe_cek.py']
+permissions:
+  contents: write
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tufe_cek.py | tee tufe_log.txt
+      - run: |
+          git config user.name "enflasyonmetre-bot"
+          git config user.email "bot@enflasyonmetre.online"
+          git add -A && git commit -m "tufe deneme" && git push
