@@ -2,7 +2,7 @@
 """data.json'dan statik, SEO uyumlu sayfalar üretir. GitHub Actions her gün çalıştırır."""
 import json, os, re, html, shutil
 SAAT = "10.00"   # günlük toplama saati: sitedeki bütün metinler buradan okur
-import fiyat_gecmisi
+import fiyat_gecmisi, akaryakit
 from collections import defaultdict
 from gecmis import satirlar
 from tasarim import PIC, GRUP_PIC, FILE, SEPET_PIC, FONT, nav, ust
@@ -92,12 +92,12 @@ def alt():
     K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
          ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), *((("Yayınlanan fişler", "/fisler/"),) if os.path.exists("yayin_acik.txt") else ())) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"), ("Aktüel kataloglar", "/kataloglar/"))),
          ("Enflasyon", (("Enflasyon hesaplama", "/enflasyon-hesaplama/"), ("Enflasyon oranı", "/enflasyon-orani/"), ("Emekli ve memur zammı", "/emekli-zammi/"), ("Kira artış oranı", "/kira-artis-orani/"), ("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
-         ("Site", (("Yazılar", "/yazilar/"), ("Hakkında", "/hakkinda/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("Kullanım koşulları", "/kullanim-kosullari/"), ("İletişim", "/iletisim/"))))
+         ("Site", (("Yazılar", "/yazilar/"), ("Hakkında", "/hakkinda/"), ("Basın ve veri", "/basin/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("Kullanım koşulları", "/kullanim-kosullari/"), ("İletişim", "/iletisim/"))))
     return '<div class="altl">' + "".join(f"<div><b>{b}</b>" + "".join(f'<a href="{u}">{t}</a>' for t, u in L) + "</div>" for b, L in K) + "</div>"
 
 NOIDX, TARIH = set(), {}
 SNIP_R = re.sub(r"<script async src=\"https://pagead2[^>]*></script>\n?", "", SNIP)   # reklam kodu olmayan sürüm
-SABIT = {"/gizlilik/": "2026-12-26", "/iletisim/": "2026-12-20", "/hakkinda/": "2026-12-26"}
+SABIT = {"/gizlilik/": "2026-12-28", "/iletisim/": "2026-12-20", "/hakkinda/": "2026-12-28"}
 def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None, tarih=None, zayif=False, reklam=True):
     """zayif: verisi az ya da başka kaynaktan derlenen sayfa. Ziyaretçiye açık kalır; Google'a, site haritasına ve reklama kapanır."""
     url = SITE + path
@@ -113,6 +113,7 @@ def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None, tarih=None,
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
           "url": url, "dateModified": TARIH[url], "inLanguage": "tr",
           "isPartOf": {"@type": "WebSite", "name": "Enflasyonmetre", "url": SITE + "/"}, "author": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/"}}
+    body = "".join(x if x.startswith("<script") else re.sub(r"(\d) TL\b", "\\1\u00a0TL", x) for x in re.split(r"(<script.*?</script>)", body, flags=re.S))
     bant, body = ust_bant(body, path, bc, grup)
     out = f"""<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -286,9 +287,10 @@ for item, g in sorted(ITEM_GROUP.items()):
         continue
     s = series[("kalem", item)]
     ps = sorted(tek_birim(item, prods.get(item, [])), key=lambda p: p.get("u") or 0)
+    sg = " class='mg'" if len({p.get("city") or "" for p in ps[:60] if p.get("p")}) < 2 else ""
     rows = "".join(
-        f"<tr><td>{E(p.get('n',''))}</td><td>{E(p.get('m','') or '')}</td><td>{E(p.get('city','') or '')}</td>"
-        f"<td>{fmt(p['p'])} TL</td><td>{fmt(p['u']) + ' TL/' + E(p.get('un','')) if p.get('u') else '-'}</td></tr>"
+        f"<tr><td>{E(p.get('n',''))}</td><td>{E(p.get('m','') or '')}</td><td{sg}>{E(p.get('city','') or '')}</td>"
+        f"<td>{fmt(p['p'])} TL</td><td>{fmt(p['u']) + ' TL/<wbr>' + E(p.get('un','')) if p.get('u') else '-'}</td></tr>"
         for p in ps[:60] if p.get("p"))
     cheapest = ps[0] if ps and ps[0].get("u") else None
     gname = GROUPS.get(g, "")
@@ -299,7 +301,7 @@ for item, g in sorted(ITEM_GROUP.items()):
     summary += "</p>"
     gad = BASLIK.get(item, item); body = f"<h1>{E(gad)} fiyatları</h1>{summary}"
     if rows:
-        body += f"<h2>Güncel {E(tl_lower(gad))} fiyatları</h2><table><tr><th>Ürün</th><th>Market</th><th>Şehir</th><th>Fiyat</th><th>Birim fiyat</th></tr>{rows}</table>"
+        body += f"<h2>Güncel {E(tl_lower(gad))} fiyatları</h2><table><tr><th>Ürün</th><th>Market</th><th{sg}>Şehir</th><th>Fiyat</th><th>Birim fiyat</th></tr>{rows}</table>"
     by_m = defaultdict(list)
     for p in ps:
         if p["id"].startswith("mf:") and p.get("u"):
@@ -389,7 +391,13 @@ def listing(path, title, desc, rows, giris, crumbs=()):
     urls.append(page(path, title, desc, f"<h1>{E(title.split(' | ')[0])}</h1><p class='lead'>{giris}</p><table><tr><th>Ad</th><th>Endeks</th><th>Günlük</th></tr>{t}</table>", crumbs))
 
 all_items = sorted([x for v in item_links.values() for x in v], key=lambda x: x[0])
-listing("/urunler/", "Ürün bazında enflasyon | Enflasyonmetre", "Süt, yumurta, deterjan, benzin, kira ve daha fazlası: takip edilen bütün ürünlerin güncel fiyatı ve günlük fiyat endeksi.", all_items, "Takip edilen kalemlerin günlük fiyat endeksi. Bir kaleme dokununca marketlerdeki güncel fiyatları ve en ucuzunu görürsün.")
+_g = [(GROUPS.get(c, c), sorted(item_links[c], key=lambda x: slug(x[0]))) for c in sorted(item_links) if item_links[c]]
+urls.append(page("/urunler/", "Ürün fiyatları ve ürün bazında enflasyon | Enflasyonmetre", "Süt, yumurta, deterjan, benzin, kira ve daha fazlası: takip edilen bütün ürünlerin güncel fiyatı ve günlük fiyat endeksi.",
+    f"<h1>Ürün bazında enflasyon</h1><p class='lead'>{len(all_items)} kalemin günlük fiyat endeksi. Kaleme dokununca marketlerdeki güncel fiyatları ve en ucuzunu görürsün.</p>"
+    "<div class='ub'><label for='uara'>Ürün ara</label><input id='uara' type='search' placeholder='Örnek: peynir' autocomplete='off'><p id='uyok' role='status' hidden>Bu adla bir kalem yok. <a href='/fiyatlar/'>Marka ve ürün adıyla fiyat ara</a>.</p></div>"
+    + "".join(f"<details class='ug'><summary><h2>{E(n)}</h2><span>{len(L)} kalem</span></summary><table><tr><th>Kalem</th><th>Endeks</th><th>Günlük</th></tr>" + "".join(f"<tr><td><a href='{p}'>{E(x)}</a></td><td>{fmt(r['v'])}</td><td>{pct(r['c'])}</td></tr>" for x, p, r in L) + "</table></details>" for i, (n, L) in enumerate(_g))
+    + """<script>(function(){var k=function(x){return x.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g,function(c){return 'cgiosuai'['çğıöşüâî'.indexOf(c)]})},a=document.getElementById('uara'),G=[].slice.call(document.querySelectorAll('.ug'));
+a.addEventListener('input',function(){var q=k(a.value.trim()),t=0;G.forEach(function(g,i){var n=0;[].slice.call(g.querySelectorAll('tr')).slice(1).forEach(function(r){var v=!q||k(r.cells[0].textContent).indexOf(q)>-1;r.hidden=!v;n+=v});g.hidden=!n;g.open=!!q&&!!n;t+=n});document.getElementById('uyok').hidden=!!t})})()</script>"""))
 listing("/gruplar/", "Harcama gruplarına göre enflasyon | Enflasyonmetre", "Gıda, konut, ulaştırma, giyim ve diğer TÜFE harcama gruplarında fiyatlar bugün ne kadar değişti? Günlük endeks.", group_rows, "TÜİK'in kullandığı harcama gruplarına göre günlük fiyat değişimi. Endekste başlangıç günü 100 kabul edilir.")
 listing("/sosyal/", "Sosyal gruplara göre enflasyon | Enflasyonmetre", "Emekli, öğrenci, ev hanımı, araba sahibi: harcama alışkanlığına göre enflasyon kaç? Her grup için günlük endeks.", soc_rows, "Herkesin harcaması farklıdır, bu yüzden hissettiği enflasyon da farklıdır. Aynı fiyatları her grubun harcama ağırlığıyla ayrı hesaplıyoruz.")
 
@@ -414,21 +422,19 @@ if fr:
     urls.append(page("/akaryakit/", f"Benzin ve motorin fiyatları {tr_date(fd)}: il il liste | Enflasyonmetre", f"{tr_date(fd)} güncel akaryakıt fiyatları: tüm iller için benzin, motorin ve LPG litre fiyatı. Her gün güncellenir.", body, extra_ld=[faq_ld(qa)]))
     avg = {k: sum(r[k] for r in fr) / len(fr) for k in ("b", "m")}
     BUYUK = set('İstanbul Avrupa|İstanbul Anadolu|Ankara|İzmir|Bursa|Antalya|Konya|Adana|Şanlıurfa|Gaziantep|Kocaeli|Mersin|Diyarbakır|Hatay|Manisa|Kayseri|Samsun|Balıkesir|Tekirdağ|Aydın|Van|Kahramanmaraş|Sakarya|Muğla|Denizli|Eskişehir|Trabzon|Malatya|Erzurum|Ordu'.split('|'))
+    FG = akaryakit.kaydet(akaryakit.yukle(), fd, fr); akaryakit.yaz(FG)
     done = set()
     for r in fr:
         if slug(r["ad"]) in done: continue
         done.add(slug(r["ad"]))
         a = E(r["ad"])
-        rank = 1 + sum(1 for x in fr if x["b"] < r["b"])
-        near = sorted((x for x in fr if x is not r), key=lambda x: abs(x["b"] - r["b"]))[:8]
         qa = [(f"{r['ad']} benzin fiyatı ne kadar?", f"{tr_date(fd)} itibarıyla {a} benzin litre fiyatı {lt(r['b'])}."),
               (f"{r['ad']} motorin fiyatı ne kadar?", f"{tr_date(fd)} itibarıyla {a} motorin litre fiyatı {lt(r['m'])}."),
-              (f"{r['ad']} için 50 litrelik depo kaça dolar?", f"50 litre benzin {fmt(50 * r['b'])} TL, 50 litre motorin {fmt(50 * r['m'])} TL tutar.")]
+              (f"{r['ad']} için 50 litrelik depo kaç TL tutar?", f"50 litre benzin {fmt(50 * r['b'])} TL, 50 litre motorin {fmt(50 * r['m'])} TL tutar.")]
         body = (f"<h1>{a} benzin, motorin ve LPG fiyatı</h1><p class='lead'>{tr_date(fd)} itibarıyla {a} için benzin <b>{lt(r['b'])}</b>, motorin <b>{lt(r['m'])}</b>, LPG <b>{lt(r.get('l'))}</b>.</p>"
                 f"<table><tr><th>Yakıt</th><th>Litre fiyatı</th><th>Önceki güne göre</th><th>İller ortalaması</th></tr>"
                 f"<tr><td>Benzin</td><td>{lt(r['b'])}</td><td>{fark(r['b'], r.get('pb'))}</td><td>{lt(avg['b'])}</td></tr><tr><td>Motorin</td><td>{lt(r['m'])}</td><td>{fark(r['m'], r.get('pm'))}</td><td>{lt(avg['m'])}</td></tr><tr><td>LPG</td><td>{lt(r.get('l'))}</td><td>-</td><td>-</td></tr></table>"
-                f"<p>{a}, benzin fiyatı en düşükten yükseğe sıralandığında {len(fr)} bölge içinde {rank}. sırada.</p>" + faq_html(qa) +
-                "<h2>Fiyatı yakın iller</h2><p>" + " · ".join(f"<a href='/akaryakit/{slug(x['ad'])}/'>{E(x['ad'])}</a> ({lt(x['b'])})" for x in near) + "</p>")
+                + akaryakit.bolum(FG, r, fr, fmt, tr_date, slug) + faq_html(qa) + "<p class='kucuk'>Kaynak: Petrol Ofisi'nin illere göre yayımladığı pompa fiyatları. İlçeye ve markaya göre küçük farklar olabilir.</p>")
         urls.append(page(f"/akaryakit/{slug(r['ad'])}/", f"{r['ad']} benzin ve motorin fiyatı {tr_date(fd)} | Enflasyonmetre", f"{r['ad']} güncel akaryakıt fiyatları: benzin {lt(r['b'])}, motorin {lt(r['m'])}, LPG {lt(r.get('l'))}. {tr_date(fd)} pompa fiyatları, 50 litrelik depo tutarı.", body, [("Akaryakıt", "/akaryakit/")], [faq_ld(qa)], zayif=r["ad"] not in BUYUK))
 
 # market sayfaları
@@ -703,7 +709,10 @@ urls.append(page("/hakkinda/", "Hakkında: Enflasyonmetre nedir, kim yapıyor? |
 <h2>Ne yapıyoruz?</h2><p>Her gün {SAAT}'da {tam(nurun)} ürünün fiyatını otomatik topluyoruz. Bu fiyatlardan günlük bir endeks hesaplıyor, aynı ürünün hangi markette daha ucuz olduğunu gösteriyor ve en ucuz sepeti kuruyoruz.</p>
 <h2>Fiyatlar nereden geliyor?</h2><p>Market fiyatları kamuya açık market fiyatı verilerinden, akaryakıt fiyatları Petrol Ofisi'nin il listesinden alınır. Resmi enflasyon oranları TÜİK'e aittir. Ayrıntı <a href='/metodoloji/'>metodoloji sayfasında</a>.</p>
 <h2>Neye dikkat etmelisin?</h2><p>Market fiyatları İstanbul Kadıköy çevresindeki şubelerdendir, senin şubende farklı olabilir. Endeks {tr_date(M['base'])} tarihinde başladı ve resmi istatistik değildir.</p>
-<h2>Kim yapıyor?</h2><p>Siteyi <a href='https://sinandemir.net/' rel='author'>Sinan Demir</a> hazırlıyor. Hatalı bir fiyat gördüysen <a href='/iletisim/'>bize yaz</a>.</p>"""))
+<h2>Kim yapıyor?</h2><p>Siteyi <a href='https://sinandemir.net/' rel='author'>Sinan Demir</a> hazırlıyor. Kıdemli teknik proje yöneticisi ve iş analisti. Yaklaşık 13 yıldır bankacılık, finansal teknoloji, spor teknolojileri ve yazılım alanlarında çalışıyor. Anadolu Üniversitesi İşletme mezunu, PSM (Professional Scrum Master) sertifikası var.</p>
+<h2>Verileri kullanmak istersen</h2><p>Gazeteciler, araştırmacılar ve içerik üretenler sitedeki hesapları kaynak gösterip bağlantı vererek alıntılayabilir. Güncel rakamlar ve hazır özet <a href='/basin/'>basın ve veri sayfasında</a>. Soru, düzeltme ve veri talebi için <a href='/iletisim/'>bize yaz</a>.</p>""", extra_ld=[{"@context": "https://schema.org", "@type": "AboutPage", "url": SITE + "/hakkinda/", "mainEntity": {"@type": "Person", "name": "Sinan Demir", "url": "https://sinandemir.net/", "jobTitle": "Kıdemli Teknik Proje Yöneticisi ve İş Analisti", "alumniOf": {"@type": "CollegeOrUniversity", "name": "Anadolu Üniversitesi"}}}]))
+import basin
+urls.append(basin.uret(page, tr_date, LAST, fmt, M, gen, FG if fr else None, fr))
 
 qa = qa_ana
 def renk(c): return "#ffdcd9" if c > .005 else "#d5f5e3" if c < -.005 else "#f1f4f8"

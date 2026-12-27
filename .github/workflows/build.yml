@@ -9,7 +9,7 @@ on:
     - cron: '9 13 * * *'    # 16:09
   workflow_dispatch:
   push:
-    paths: ['build.py', 'katalog.py', 'yazilar.py', 'ikon.py', 'resmi.py', 'tufe_cek.py', 'tasarim.py', 'diger_enflasyon.json', 'snippet.html', 'fiyatlar.html', 'assets/style.css', '.github/workflows/build.yml', 'templates/**']
+    paths: ['build.py', 'katalog.py', 'yazilar.py', 'ikon.py', 'resmi.py', 'akaryakit.py', 'basin.py', 'tufe_cek.py', 'tasarim.py', 'diger_enflasyon.json', 'snippet.html', 'fiyatlar.html', 'assets/style.css', '.github/workflows/build.yml', 'templates/**']
 permissions:
   contents: write
 concurrency:
