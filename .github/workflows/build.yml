@@ -1,13 +1,19 @@
 name: Gunluk sayfa uretimi
 on:
   schedule:
-    - cron: '37 7 * * *'    # 10:37 Türkiye
-    - cron: '17 9 * * *'    # 12:17 Türkiye (gecikirse ikinci deneme)
+    # GitHub zamanlanmış işleri saatlerce geciktirebiliyor: birkaç deneme var, veri değişmediyse hiçbir şey yayınlanmaz
+    - cron: '23 7 * * *'    # 10:23 Türkiye
+    - cron: '52 7 * * *'    # 10:52
+    - cron: '41 8 * * *'    # 11:41
+    - cron: '17 10 * * *'   # 13:17
+    - cron: '9 13 * * *'    # 16:09
   workflow_dispatch:
   push:
-    paths: ['build.py', 'katalog.py', 'yazilar.py', 'ikon.py', 'fiyatlar.html', '.github/workflows/build.yml', 'templates/**']
+    paths: ['build.py', 'katalog.py', 'yazilar.py', 'ikon.py', 'resmi.py', 'tufe_cek.py', 'tasarim.py', 'diger_enflasyon.json', 'snippet.html', 'fiyatlar.html', 'assets/style.css', '.github/workflows/build.yml', 'templates/**']
 permissions:
   contents: write
+concurrency:
+  group: sayfa-uretimi
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +23,9 @@ jobs:
         run: |
           curl -sL --retry 3 -m 120 "https://script.google.com/macros/s/AKfycbwtE1Wdswao6Ocg3sVyHgCO_P4V5uXCJA--wT22V-QGX3hn8cM_am4tcvEFZjuiKzIf-Q/exec?format=json" -o data.json.new
           python3 -c "import json;json.load(open('data.json.new'))" && mv data.json.new data.json
+      - name: Resmi enflasyon verisi (Merkez Bankasi tablosu)
+        continue-on-error: true
+        run: python3 tufe_cek.py
       - name: Fislerden gelen anonim fiyatlar
         continue-on-error: true
         run: curl -sL --retry 2 -m 90 "$(cat relay_fis.txt)?f=fiyat" -o fisler.json
@@ -25,13 +34,18 @@ jobs:
           python3 build.py
           python3 gecmis.py || true
       - name: Kaydet
+        id: kaydet
         run: |
           git config user.name "enflasyonmetre-bot"
           git config user.email "bot@enflasyonmetre.online"
           git add -A
-          git diff --cached --quiet || git commit -m "Gunluk guncelleme $(date -u +%F)"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Gunluk guncelleme $(date -u +%F)"
+            git pull --rebase -q && git push
+            echo "degisti=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Arama motorlarina bildir (IndexNow)
+        if: steps.kaydet.outputs.degisti == '1'
         continue-on-error: true
         run: |
           python3 - <<'PY'
