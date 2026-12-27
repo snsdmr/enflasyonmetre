@@ -3,7 +3,7 @@
 // Site sahibinin cihazları ve otomatik tarayıcılar zaten hiç işaret yollamaz.
 // TG_TOKEN ve TG_CHAT betik özelliği varsa: Telegram'a girişte mesaj, çıkışta aynı mesaja süre yazılır.
 // (Dikkat: 'c' ve 'sid' parametre adları Apps Script'e ayrılmıştır, kullanılırsa istek 405 ile reddedilir.)
-// Yoksa: ziyaret bitince tek e-posta. Aynı günün e-postaları tek konuşmada toplanır.
+// Yoksa: ziyaret bitince tek e-posta; süre başlıkta yazar.
 var ZIYARET_ON = true;
 var GUNLUK_TEK = 40;   // günde bu kadar ziyaretten sonra onar onar özetlenir (e-posta kotası dolmasın)
 
@@ -52,7 +52,7 @@ function metin_(z, bitti) {
 function eposta_(z, P) {
   var g = z.g.split('-'), konu = 'enflasyonmetre.online ziyaretçileri, ' + g[2] + '.' + g[1] + '.' + g[0], alt = '\n\nBugünkü sayı sana ait cihazları ve botları içermez.';
   if (MailApp.getRemainingDailyQuota() < 20) return;
-  if (z.no <= GUNLUK_TEK) return MailApp.sendEmail(MAIL_TO, konu, metin_(z, true) + alt, { name: 'Enflasyonmetre' });
+  if (z.no <= GUNLUK_TEK) return MailApp.sendEmail(MAIL_TO, z.no + '. ziyaretçi ' + sure_(z.sn) + ' kaldı', metin_(z, true) + alt, { name: 'Enflasyonmetre' });
   var kilit = LockService.getScriptLock(); kilit.waitLock(15000);
   var b;
   try {
