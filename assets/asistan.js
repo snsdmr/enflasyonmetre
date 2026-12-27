@@ -1,5 +1,5 @@
 /* Fiyat asistanı arayüzü. Hesaplar asistan-beyin.js'te; burada sohbet, sınırlar ve soru anlama isteği var. */
-(function(){const B=window.AsisBeyin,d=document,GUNLUK=30,oku=(k,b)=>{try{return JSON.parse(localStorage.getItem(k))||b}catch(e){return b}},yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+(function(){const B=window.AsisBeyin,d=document,GUNLUK=40,oku=(k,b)=>{try{return JSON.parse(localStorage.getItem(k))||b}catch(e){return b}},yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let R='',V=null,yuk=null,son=null,mesgul=false,G,F,I,S,dg=null,kim=oku('asKim','');if(!/^[a-z0-9]{12,40}$/.test(kim)){kim=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');yaz('asKim',kim)}
 const el=(t,c,x)=>{const e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const veri=()=>yuk||(yuk=Promise.all(['fiyat','fiyat_gecmisi','asistan'].map(f=>fetch('/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([fiyat,gecmis,asistan])=>V=B.hazirla({fiyat,gecmis,asistan})).catch(e=>{yuk=null;throw e}));
