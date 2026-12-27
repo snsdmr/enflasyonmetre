@@ -58,6 +58,11 @@ def latest(t, n):
     s = series.get((t, n))
     return s[-1] if s else None
 
+# fiyat asistanı düğmesi: kod ve veri ancak düğmeye basınca iner
+RELAY_SOR = open("relay_fis.txt").read().strip() if os.path.exists("relay_fis.txt") else ""
+_av = __import__("hashlib").md5(b"".join(open(f"assets/{x}.js", "rb").read() for x in ("asistan", "asistan-beyin"))).hexdigest()[:8]
+ASIS = f"""<button id="asb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg>Fiyat sor</button><script>(function(){{var b=document.getElementById('asb'),y=0;function ac(){{if(window.Asis)return Asis.ac();if(y)return;y=1;['asistan-beyin','asistan'].forEach(function(x){{var s=document.createElement('script');s.async=false;s.src='/assets/'+x+'.js?v={_av}';if(x=='asistan')s.onload=function(){{Asis.kur('{RELAY_SOR}');if(document.getElementById('asis-sayfa'))Asis.sayfa();else Asis.ac()}};s.onerror=function(){{y=0}};document.head.appendChild(s)}})}}
+b.onclick=ac;if(document.getElementById('asis-sayfa')){{b.hidden=true;b.style.display='none';ac()}}}})()</script>""" if os.path.exists("sor_acik.txt") and RELAY_SOR else ""
 SNIP = open("snippet.html", encoding="utf-8").read() if os.path.exists("snippet.html") else ""
 
 OG = SITE + "/assets/og.png"
@@ -89,7 +94,7 @@ def kirinti(t): return re.sub(r",? \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ 2
 
 def alt():
     """Her sayfanın altındaki bağlantılar: Google ve ziyaretçi bütün bölümlere tek tıkla ulaşır."""
-    K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Benzin ve motorin", "/akaryakit/"))),
+    K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), *((("Fiyat asistanına sor", "/sor/"),) if ASIS else ()), ("Benzin ve motorin", "/akaryakit/"))),
          ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), *((("Yayınlanan fişler", "/fisler/"),) if os.path.exists("yayin_acik.txt") else ())) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"), ("Aktüel kataloglar", "/kataloglar/"))),
          ("Enflasyon", (("Enflasyon hesaplama", "/enflasyon-hesaplama/"), ("Enflasyon oranı", "/enflasyon-orani/"), ("Emekli ve memur zammı", "/emekli-zammi/"), ("Kira artış oranı", "/kira-artis-orani/"), ("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
          ("Site", (("Yazılar", "/yazilar/"), ("Hakkında", "/hakkinda/"), ("Basın ve veri", "/basin/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("Kullanım koşulları", "/kullanim-kosullari/"), ("İletişim", "/iletisim/"))))
@@ -125,7 +130,7 @@ def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None, tarih=None,
 <main>{bant}<div class="wrap">{body}
 {alt()}
 <p class="foot">Son güncelleme: {tr_date(LAST)}. Endeks bazı: {tr_date(M["base"])} = 100. Veriler her gün {SAAT}'da otomatik toplanır.<br>Bu site <a href="https://sinandemir.net/" rel="author">Sinan Demir</a> tarafından yapıldı · <a href="https://sinandemir.net/">sinandemir.net</a></p></div></main>
-</body></html>"""
+{ASIS}</body></html>"""
     p = "." + path
     os.makedirs(p, exist_ok=True)
     open(os.path.join(p, "index.html"), "w", encoding="utf-8").write(out)
@@ -565,6 +570,7 @@ urls.append(page("/metodoloji/", "Metodoloji: endeks nasıl hesaplanıyor? | Enf
 urls.append(page("/gizlilik/", "Gizlilik ve çerezler | Enflasyonmetre", "Enflasyonmetre hangi verileri topluyor, hangi çerezleri kullanıyor, reklam ve istatistik çerezleri nasıl kapatılır?",
     """<h1>Gizlilik ve çerezler</h1><p class='lead'>Bu sayfa, siteyi ziyaret ettiğinde hangi verilerin işlendiğini açıklar.</p>
 <h2>Ziyaret istatistikleri</h2><p>Site Google Analytics kullanır. Ölçüm kodu sayfada ilk hareketinden (dokunma, kaydırma) ya da 15 saniyeden sonra yüklenir; otomatik tarayıcılar sayılmaz. Google Analytics çerezler aracılığıyla ziyaret edilen sayfa, cihaz türü ve yaklaşık konum gibi bilgileri toplar. Ayrıca her ziyarette sayfa adresi, geldiğin sitenin adı, cihaz türü (telefon ya da bilgisayar), gezilen sayfa sayısı ve sitede geçen süre site sahibine bildirilir. Bu bildirimde IP adresi, ad ya da seni tanıtan başka bir bilgi yer almaz.</p>
+<h2>Fiyat asistanı</h2><p>Net sorular cihazında yanıtlanır. Ötekilerde soru metni, anlaşılması için Google Gemini veya Mistral servisine gönderilir; bu servislerin ücretsiz sürümleri gelen metinleri ürünlerini geliştirmek için kullanabilir. Maaş ve kira gibi 1.000 ve üstü tutarlar, e-posta adresleri ve telefon numaraları gönderilmeden önce metinden çıkarılır. Tarayıcında rastgele bir numara saklanır, yalnızca soru sınırı için kullanılır. Soru metnini kaydetmeyiz; yalnızca gün, soru türü (örneğin fiyat ya da maaş), sorulan ürün adı ve cevap bulunup bulunmadığı kişiyle eşleştirilmeden kaydedilir.</p>
 <h2>İletişim formu</h2><p>Forma yazdığın ad, e-posta ve mesaj yalnızca sana yanıt vermek için kullanılır.</p>
 @@FIS@@<h2>Reklamlar</h2><p>Site, reklam göstermek için Google AdSense kodu kullanır. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="nofollow">Google Reklam Ayarları</a> sayfasından, diğer satıcılarınkini <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a> adresinden kapatabilirsin. Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google iş ortağı sitelerden gelen bilgileri nasıl kullanır</a>.</p>
 <h2>Çerezleri kapatmak</h2><p>Çerezleri tarayıcı ayarlarından silebilir veya engelleyebilirsin. Google Analytics için <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow">Google'ın devre dışı bırakma eklentisi</a> de kullanılabilir.</p>
@@ -714,6 +720,9 @@ urls.append(page("/hakkinda/", "Hakkında: Enflasyonmetre nedir, kim yapıyor? |
 import basin
 urls.append(basin.uret(page, tr_date, LAST, fmt, M, gen, FG if fr else None, fr))
 
+# --- fiyat asistanı: ziyaretçi soru yazar, rakamları tarayıcıda bu veriyle assets/asistan-beyin.js hesaplar ---
+import asistan
+if ASIS: urls += asistan.uret(page, D, M, LAST, fr, FG if fr else {"p": {}, "ilk": LAST}, sepet, gec if len(sepet) >= 12 else [], gen, ITEM_GROUP, tr_date)
 qa = qa_ana
 def renk(c): return "#ffdcd9" if c > .005 else "#d5f5e3" if c < -.005 else "#f1f4f8"
 def degis(c): return "değişmedi" if abs(c) < .005 else f'%{fmt(abs(c))} {"arttı" if c > 0 else "azaldı"}'
@@ -775,7 +784,7 @@ def kabuk(path, title, desc, govde, ld=(), robots="index,follow,max-image-previe
 {SNIP}</head><body>
 {nav(path)}
 <main>{govde}</main>
-</body></html>"""
+{ASIS}</body></html>"""
 open("index.html", "w", encoding="utf-8").write(kabuk("/", "Enflasyonmetre: günlük enflasyon ve market fiyatları", "Bugün ne ucuzladı, ne pahalandı? Market fiyatları, akaryakıt, en ucuz sepet ve her gün güncellenen enflasyon endeksi.", home, home_ld))
 os.makedirs("panel", exist_ok=True)   # hiçbir sayfadan bağlantı verilmez, adresi bilen açar
 open("panel/index.html", "w", encoding="utf-8").write(kabuk("/panel/", "Detaylı panel: grafikler ve tüm seriler | Enflasyonmetre", "Bütün fiyat serilerini, harcama gruplarını ve marketleri grafiklerle incelediğin ayrıntılı Enflasyonmetre paneli.", f'<h1 class="hp">Detaylı panel</h1><iframe class="frame" src="{PANEL}" title="Enflasyonmetre detaylı panel" allow="clipboard-write"></iframe>', robots="noindex,nofollow").replace(SNIP, SNIP_R))   # içerik iframe'de: Google'a ve reklama kapalı

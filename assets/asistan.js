@@ -1,0 +1,26 @@
+/* Fiyat asistanı arayüzü. Hesaplar asistan-beyin.js'te; burada sohbet, sınırlar ve soru anlama isteği var. */
+(function(){const B=window.AsisBeyin,d=document,GUNLUK=30,oku=(k,b)=>{try{return JSON.parse(localStorage.getItem(k))||b}catch(e){return b}},yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let R='',V=null,yuk=null,son=null,mesgul=false,G,F,I,S,dg=null,kim=oku('asKim','');if(!/^[a-z0-9]{12,40}$/.test(kim)){kim=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');yaz('asKim',kim)}
+const el=(t,c,x)=>{const e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const veri=()=>yuk||(yuk=Promise.all(['fiyat','fiyat_gecmisi','asistan'].map(f=>fetch('/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([fiyat,gecmis,asistan])=>V=B.hazirla({fiyat,gecmis,asistan})).catch(e=>{yuk=null;throw e}));
+const kalin=(e,x)=>{String(x).split('**').forEach((p,i)=>{if(p)e.append(i%2?el('b','',p):p)});return e};
+function ciz(bl){const k=el('div','as-c');bl.forEach(b=>{if(b.p)k.append(kalin(el('p'),b.p));
+ if(b.t){const t=el('table'),h=el('tr');b.t.h.forEach(x=>h.append(el('th','',x)));t.append(h);b.t.r.forEach(r=>{const s=el('tr');r.forEach(x=>s.append(el('td','',x)));t.append(s)});k.append(t)}
+ if(b.l){const p=el('p');b.l.forEach(([x,u],i)=>{if(i)p.append(' · ');const a=el('a','',x);a.href=u;p.append(a)});k.append(p)}
+ if(b.c){const o=el('div','as-o');b.c.forEach(x=>{const n=el('button','',x);n.type='button';n.onclick=()=>sor(x);o.append(n)});k.append(o)}});return k}
+const ekle=e=>{G.append(e);G.scrollTo({top:e.classList.contains('as-c')?Math.max(0,e.offsetTop-G.offsetTop-60):G.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return e};
+const HATA={yavas:'Çok hızlı ya da çok fazla soru sordun. Biraz sonra yine dene.',dolu:'Bugünkü serbest soru hakkı doldu. "Süt kaç para?" ya da "Ankara benzin fiyatı" gibi kısa sorular çalışmaya devam ediyor.',yogun:'Şu an soruyu anlayamadım, yoğunluk var. "2 kg domates nerede ucuz?" gibi kısa yazarsan hemen yanıtlarım.'};
+const iz=(q,ok,yol)=>{try{if(localStorage.getItem('enf_ben')==='1')return;navigator.sendBeacon(R,JSON.stringify({s:'enflasyonmetre.online',action:'soruIz',kim,niyet:q.niyet,urun:(q.urunler||[]).map(u=>u.ad),bulundu:ok?1:0,yol}))}catch(e){}};
+async function anla(t){const[m,D]=B.gizle(t),c=new AbortController(),z=setTimeout(()=>c.abort(),20000);try{const o=son&&{niyet:son.niyet,urunler:son.urunler,marketler:son.marketler,il:son.il,yakit:son.yakit,litre:son.litre,gun_once:son.gun_once,donem:son.donem,kisi:son.kisi};
+ const r=await fetch(R,{method:'POST',signal:c.signal,body:JSON.stringify({s:'enflasyonmetre.online',action:'soru',soru:m.slice(0,300),kim,onceki:o||undefined})}).then(x=>x.json());if(r.hata||!r.niyet)return{hata:r.hata||'yogun'};const q=B.ac(r,D);
+ if(son&&son.niyet===q.niyet)['maas','eski_maas','yeni_maas','kira','kisi'].forEach(k=>{if(!q[k]&&son[k]&&!(k==='kisi'&&(q.yetiskin||q.cocuk)))q[k]=son[k]});return q}catch(e){return{hata:'yogun'}}finally{clearTimeout(z)}}
+async function sor(t){t=String(t).trim().slice(0,200);if(mesgul||t.length<2)return;mesgul=true;S.disabled=true;I.value='';ekle(el('div','as-s',t));const b=ekle(el('div','as-c','Bakıyorum...'));b.setAttribute('aria-busy','true');let c,q;
+ try{const v=await veri();q=B.yerel(v,t);let yol='yerel';if(!q){yol='ai';const g=new Date().toLocaleDateString('sv'),n=oku('asSay',[g,0]),k=n[0]===g?n[1]:0;if(k>=GUNLUK)q={hata:'yavas'};else{yaz('asSay',[g,k+1]);q=await anla(t)}}
+  if(q.hata)c=[{p:HATA[q.hata]||HATA.yogun}];else{c=B.cevap(v,q);if(!/^(konu_disi|belirsiz|selam|tahmin)$/.test(q.niyet))son=q;iz(q,!c.some(x=>/bulamad/i.test(x.p||'')),yol)}}
+ catch(e){c=[{p:'Fiyat verisi yüklenemedi. Bağlantını kontrol edip yeniden dene.'}]}
+ b.remove();ekle(ciz(c));mesgul=false;S.disabled=false;if(matchMedia('(hover:hover)').matches)I.focus()}
+function govde(kapat){const k=el('div','as');if(kapat){const h=el('div','as-h');h.append(el('span','','Fiyat asistanı'));const x=el('button','','×');x.type='button';x.setAttribute('aria-label','Kapat');x.onclick=()=>dg.close();h.append(x);k.append(h)}
+ G=el('div','as-g');G.setAttribute('role','log');G.setAttribute('aria-live','polite');F=el('form','as-f');I=el('input');I.type='text';I.maxLength=200;I.placeholder='Örnek: 2 kg domates nerede ucuz?';I.setAttribute('aria-label','Sorun');I.autocomplete='off';I.enterKeyHint='send';S=el('button','','Sor');F.append(I,S);F.onsubmit=e=>{e.preventDefault();sor(I.value)};
+ const n=el('p','as-n','Yalnızca fiyat, market, maaş ve enflasyon soruları. Kişisel bilgi yazma. ');const a=el('a','','Nasıl çalışır?');a.href=d.getElementById('asis-sayfa')?'/gizlilik/':'/sor/';n.append(a);k.append(G,F,n);G.append(ciz(B.cevap(null,{niyet:'selam'})));return k}
+window.Asis={kur:r=>{R=r;veri().catch(()=>{})},ac:()=>{if(!dg){dg=el('dialog');dg.id='asd';dg.setAttribute('aria-label','Fiyat asistanı');dg.append(govde(true));dg.onclick=e=>{if(e.target===dg)dg.close()};d.body.append(dg)}if(!dg.open)dg.showModal();if(matchMedia('(hover:hover)').matches)I.focus()},sayfa:()=>{d.getElementById('asis-sayfa').append(govde(false))}};
+})();
