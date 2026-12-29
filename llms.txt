@@ -14,6 +14,7 @@
 - [Enflasyon hesaplama](https://enflasyonmetre.online/enflasyon-hesaplama/)
 - [Enflasyon oranı: TÜİK, ENAG, İTO](https://enflasyonmetre.online/enflasyon-orani/)
 - [Emekli ve memur zammı hesaplama](https://enflasyonmetre.online/emekli-zammi/)
+- [Asgari ücretle ne alınır](https://enflasyonmetre.online/asgari-ucret/)
 - [Kira artış oranı](https://enflasyonmetre.online/kira-artis-orani/)
 - [Harcama grupları](https://enflasyonmetre.online/gruplar/)
 - [Metodoloji](https://enflasyonmetre.online/metodoloji/)

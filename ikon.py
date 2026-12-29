@@ -24,6 +24,11 @@ CIZ = {
 "domates": ("#b9f0d3", c(32, 36, 19, R) + y("M32 25l-13-5 10-3 3-8 3 8 10 3z", G)),
 "yesillik": ("#ffd9a8", c(22, 26, 11, G) + c(42, 26, 11, G) + c(32, 19, 12, "#36c47f") + y("M26 32h12l3 24H23z", "#a9e36f") + y("M23 42h18v5H23z", R)),
 "meyve": ("#c9b6ff", y("M32 22c-8-6-19 0-18 13s10 21 18 17c8 4 17-4 18-17s-10-19-18-13z", R) + cz("M32 22q0-7 4-11", B, 3.5) + y("M36 15q6-7 13-4-4 8-13 4z", G)),
+"patlican": ("#ffd9a8", y("M40 18q14 10 6 25T20 57 12 38q3-9 12-12t16-8z", "#5b2a86") + y("M34 16q8-6 15 0t2 12q-6-1-9-4t-8-8z", G) + cz("M45 14l5-7", G, 5)),
+"salatalik": ("#ffb3ab", y("M47 9q9 2 8 11-3 22-25 35-12 6-18 0t0-18Q25 13 47 9z", G) + cz("M44 18Q26 24 19 44M49 24Q40 40 25 49", "#a9e36f", 3)),
+"muz": ("#8fe3f5", y("M44 9q6 1 5 6-1 33-33 38-5 0-5-5 24-6 29-34 0-5 4-5z", Y) + y("M44 9q6 1 5 6l-6-1q0-4 1-5z", B) + y("M16 53q-5 0-5-5l5-1z", B)),
+"patates": ("#b9f0d3", y("M13 36q-2-15 13-19t23 6 2 23-23 8-15-18z", "#c9905a") + c(26, 30, 2, B) + c(38, 27, 2, B) + c(33, 41, 2, B) + c(43, 38, 2, B)),
+"sogan": ("#c9b6ff", y("M32 10q3 9 11 14 11 7 8 19-4 11-19 11T13 43q-3-12 8-19 8-5 11-14z", "#d98a35") + cz("M32 20q-10 14-4 32M32 20q10 14 4 32", "#ffe3c2", 2.5)),
 "narenciye": ("#8fe3f5", c(32, 34, 20, O) + c(32, 34, 15.5, "#ffe08a") + cz("M32 20v28M20 27l24 14M44 27L20 41", O, 2.6)),
 "cikolata": ("#ffb3ab", y("M17 10h30v46H17z", B) + cz("M32 12v20M19 21h26M19 32h26", "#c9791f", 2.5) + y("M14 32h36v26H14z", K) + y("M20 40h24v8H20z", Y)),
 "biskuvi": ("#8fe3f5", c(32, 33, 20, "#d99a4e") + c(25, 26, 3, B) + c(38, 25, 3, B) + c(41, 38, 3, B) + c(28, 40, 3, B) + c(33, 33, 2.4, B)),
@@ -73,10 +78,19 @@ KURAL = [(a, re.compile(b)) for a, b in (
  ("makarna", r"makarna|şehriye|erişte|mantı|kuskus"), ("sos", r"salça|ketçap|mayonez|hardal|^sos$"), ("konserve", r"konserve|turşu|közlen|çorba|bulyon|zeytin"),
  ("baharat", r"tuz$|biber$|kimyon|nane|kekik|sumak|tarçın|baharat|vanilin|kabartma|maya$"), ("tahil", r"un$|pirinç|bakliyat|gevrek|yulaf|nişasta|irmik|barbunya|şeker|tatlandırıcı"),
  ("su", r"su$|suyu$"), ("icecek", r"içecek|içeceği|gazoz|kola|şalgam|limonata|bira|şarap|rakı|viski|suyu"),
- ("narenciye", r"limon|portakal|mandalina|greyfurt"), ("yesillik", r"marul|soğan|ıspanak|maydanoz|dereotu|roka|pırasa|brokoli|karnabahar|lahana|kereviz"), ("domates", r"domates|nar$"),
- ("sebze", r"sebze|havuç|patlıcan|salatalık|kabak|fasulye|mantar|sarımsak|patates|manav"), ("meyve", r"meyve|armut|kivi|ayva|üzüm|avokado|ananas|muz|elma"))]
-OZEL = {"Pul biber": "baharat", "Karabiber": "baharat", "Biber": "sebze", "Biber salçası": "sos", "Tuvalet kağıdı": "kagit", "Çay ve kahve": "cay", "Yeşil zeytin": "konserve", "Soğuk çay": "icecek", "Meyve suyu": "icecek"}
-def sec(kalem):
+ ("narenciye", r"limon|portakal|mandalina|greyfurt"), ("yesillik", r"marul|taze soğan|ıspanak|maydanoz|dereotu|roka|pırasa|brokoli|karnabahar|lahana|kereviz"), ("domates", r"domates"), ("sogan", r"soğan"),
+ ("patlican", r"patlıcan"), ("salatalik", r"salatalık|kabak"), ("patates", r"patates"), ("sebze", r"havuç"), ("muz", r"\bmuz\b"), ("meyve", r"\belma\b"))]
+OZEL = {"Pul biber": "baharat", "Karabiber": "baharat", "Biber": "sepet", "Biber salçası": "sos", "Tuvalet kağıdı": "kagit", "Çay ve kahve": "cay", "Yeşil zeytin": "konserve", "Soğuk çay": "icecek", "Meyve suyu": "icecek"}
+# Geniş kalemlerde ("Taze meyve", "Manav") çizim ürünün kendi adından seçilir; emin değilsek nötr sepet çizimi kalır
+AD_KURAL = [(a, re.compile(b)) for a, b in (("sepet", r"popkek|\bbar\b|kefir|quark|dilim patates|cips"), ("muz", r"\bmuz\b"), ("domates", r"domates"), ("patates", r"patates"), ("sogan", r"soğan"), ("narenciye", r"portakal|mandalina|limon|greyfurt"),
+ ("yesillik", r"marul|maydanoz|dereotu|roka|ıspanak|brokoli|lahana|karnabahar"), ("patlican", r"patlıcan"), ("salatalik", r"salatalık|kabak"), ("sebze", r"havuç"), ("meyve", r"\belma\b"))]
+KURU_KURAL = [(a, re.compile(b)) for a, b in (("kahve", r"kahve"), ("cay", r"\bçay"), ("makarna", r"makarna|şehriye|noodle|erişte"), ("tahil", r"\bun\b|\bunu\b|pirinç|bulgur|mercimek|nohut|fasulye|şeker\b|şekeri"), ("cikolata", r"çikolata|gofret"), ("biskuvi", r"bisküvi|kraker"), ("cips", r"cips"),
+ ("sos", r"salça|ketçap|mayonez"), ("ekmek", r"ekmek|ekmeği"), ("konserve", r"konserve|turşu|zeytin"), ("yumurta", r"yumurta"), ("tavuk", r"tavuk|piliç"), ("peynir", r"peynir"), ("et", r"sucuk|salam|sosis|pastırma|dana|kuzu"))]
+GENIS = {"Taze meyve": AD_KURAL, "Taze sebze": AD_KURAL, "Manav": AD_KURAL, **{k: KURU_KURAL for k in ("Atıştırmalık", "Çay - Şeker - Bakliyat - Un - Makarna", "Konserve - Soslar - Unlu Mamüller", "Kasap - Şarküter - Açık Bakliyat", "Tekstil - Kitap - Pet - Oyuncak", "Hazır gıda")}}
+def sec(kalem, ad=""):
+    if ad and kalem in GENIS:
+        a = ad.replace("I", "ı").replace("İ", "i").lower()
+        return next((c_ for c_, b in GENIS[kalem] if b.search(a)), "sepet")
     if kalem in OZEL: return OZEL[kalem]
     k = kalem.replace("I", "ı").replace("İ", "i").lower()
     return next((a for a, b in KURAL if b.search(k)), "sepet")
