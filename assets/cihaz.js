@@ -15,12 +15,13 @@ const ciz=v=>{const M=new Map(v.kayitlar),bugun=kod(v.simdi).slice(0,10),ad=[...
  const son=v.kayitlar[v.kayitlar.length-1];ek.textContent='';
  const iyi=!v.alarm&&son&&v.simdi-new Date(son[0].replace(' ','T')+':00+03:00')<27e5;
  ek.append(el('p','dr '+(iyi?'ok':'yok'),iyi?'Kayıt geliyor':'Kayıt gelmiyor'),el('p','mt',son?'Son kayıt '+(son[0].slice(0,10)===bugun?'bugün':son[0].slice(8,10)+'.'+son[0].slice(5,7))+' saat '+son[0].slice(11).replace(':','.')+', '+AD(son[1]):'Henüz kayıt yok'));
+ let sg=v.simdi;while(kod(sg)===v.dilim)sg+=6e4;if(M.has(v.dilim))ek.append(el('p','mt','Bu dilim tamam. Sıradaki kayıt saat '+kod(sg).slice(11).replace(':','.')+' dilimi, ilk uyanan cihaz yapacak.'));
  const sr=el('div','sr'),bil=el('p','mt');let bos=0,bas=Math.floor(v.simdi/36e5)*36e5-23*36e5;
  for(let h=0;h<24;h++){const k=el('div'),t0=bas+h*36e5,s=ist(t0).getUTCHours(),a=s>=6&&s<22?15:30;for(let m=0;m<60;m+=a){const t=t0+m*6e4;if(t>v.simdi)break;const c=kod(t),i=el('i'),w=M.get(c),su=c===v.dilim;if(w)i.style.background=rk(w);else if(!su&&c>ilk){i.className='b';bos++}i.title=c.slice(11).replace(':','.')+', '+(w?AD(w):su?'bekleniyor':c>ilk?'boş':'kayıt henüz başlamamıştı');i.onclick=()=>bil.textContent='Saat '+i.title;k.append(i)}k.append(el('span','',h%3?'':iki(s)));sr.append(k)}
  bil.textContent=bos?'Son 24 saatte '+bos+' dilim boş kaldı (kırmızı çerçeveli).':'Son 24 saatte boş dilim yok.';ek.append(sr,bil);
  const tb=el('table','tb'),bs=el('tr');['Cihaz','Son kayıt','Bugün','Son görülme',''].forEach(x=>bs.append(el('th','',x)));tb.append(bs);
  [...ad].sort((a,b)=>((v.cihazlar[b]||{}).g||0)-((v.cihazlar[a]||{}).g||0)).forEach(a=>{const c=v.cihazlar[a]||{},r=el('tr'),d=el('td'),n=el('i','nk'),sn=[...v.kayitlar].reverse().find(x=>x[1]===a);n.style.background=rk(a);d.append(n,el('b','',AD(a)));if(TUR[c.t])d.append(el('div','mt',TUR[c.t]));
-  r.append(d,el('td','',c.k?once(v.simdi,c.k):sn?(sn[0].slice(0,10)===bugun?'':sn[0].slice(8,10)+'.'+sn[0].slice(5,7)+' ')+sn[0].slice(11).replace(':','.'):'yok'),el('td','',v.kayitlar.filter(x=>x[1]===a&&x[0].slice(0,10)===bugun).length+''),el('td','',a==='Site'?'':once(v.simdi,c.g)));
+  r.append(d,el('td','',c.k?once(v.simdi,c.k):sn?(sn[0].slice(0,10)===bugun?'':sn[0].slice(8,10)+'.'+sn[0].slice(5,7)+' ')+sn[0].slice(11).replace(':','.'):v.simdi-c.g<36e5?'bağlı, sırasını bekliyor':'yok'),el('td','',v.kayitlar.filter(x=>x[1]===a&&x[0].slice(0,10)===bugun).length+''),el('td','',a==='Site'?'':once(v.simdi,c.g)));
   const z=el('td');if(v.cihazlar[a]){const b=el('button','sil','Sil');b.onclick=()=>yukle(a);z.append(b)}r.append(z);tb.append(r)});
  ek.append(ad.length?tb:el('p','mt','Henüz cihaz eklenmedi. Aşağıdan ekle.'))};
 
