@@ -64,7 +64,7 @@ function ciz(){const t=s($('pq').value.trim()),q=t.split(/\s+/).filter(Boolean),
 function katla(u){u.q=s(u[0]+' '+u[1]).replace(/[^a-z0-9.]+/g,' ');u.i=s(u[1]);u.a=s(u[0]).replace(/[^a-z0-9.]+/g,' ');const w=u.a.trim().split(' '),j=w.findIndex(x=>/^\d/.test(x));u.h=w[(j<1?w.length:j)-1]}
 function ekYukle(){EK=1;fetch('/ek.json').then(x=>x.json()).then(k=>{k.u.forEach(katla);U=U.concat(k.u);EK=2;ciz()}).catch(()=>{EK=2;ciz()})}
 let SEL=[],CH=null,MOD='tl';
-const CJS='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';let cjs=null;
+const CJS='/assets/chart-4.4.1.js';let cjs=null;
 const yukleCJS=()=>cjs||(cjs=new Promise((ok,no)=>{const x=document.createElement('script');x.src=CJS;x.onload=ok;x.onerror=no;document.head.appendChild(x)}));
 function bar(){const b=$('kb');b.hidden=!SEL.length;$('kbl').innerHTML=SEL.map(i=>`<span>${e(U[i][0])}<button data-x="${i}" aria-label="Çıkar">×</button></span>`).join('');$('kbg').disabled=SEL.length<2;$('kbg').textContent=SEL.length<2?'İkinci ürünü seç':`Grafikte karşılaştır (${SEL.length})`}
 function ucuz(u,i){const P=satan(u);let m=null;for(const k in P){const p=o(P[k],i);if(p!=null&&(m==null||p<m))m=p}return m}

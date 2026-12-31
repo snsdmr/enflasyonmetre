@@ -2,12 +2,16 @@
 (function(){const d=document,$=(s,k)=>(k||d).querySelector(s),$$=(s,k)=>[...(k||d).querySelectorAll(s)],kat=x=>x.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>'cgiosuaiu'['çğıöşüâîû'.indexOf(c)]);
 const el=(t,c,x)=>{const e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* listem: üyelik yok, yalnızca bu tarayıcıda durur */
-const oku=()=>{try{const l=JSON.parse(localStorage.getItem('liste'));return Array.isArray(l)?l:[]}catch(e){return[]}},yaz=l=>{try{localStorage.setItem('liste',JSON.stringify(l))}catch(e){}isaretle()};
+const oku=()=>{try{const l=JSON.parse(localStorage.getItem('liste'));return Array.isArray(l)?l:[]}catch(e){return[]}},yaz=l=>{try{localStorage.setItem('liste',JSON.stringify(l))}catch(e){}isaretle();d.dispatchEvent(new Event('liste'))};
 const say=(o,p)=>{try{window.gtag&&gtag('event',o,p||{})}catch(e){}};
-const Liste=window.Liste={oku,yaz,var:k=>oku().some(x=>x.k===k),sil:k=>yaz(oku().filter(x=>x.k!==k)),cevir:(k,p)=>{const l=oku(),v=l.findIndex(x=>x.k===k);if(v>=0)l.splice(v,1);else{if(l.length>=60)return false;l.push({k,p:+p||0});say('add_to_list')}yaz(l);return v<0}};
+/* kısa bildirim: açık pencere varsa onun içinde, yoksa sayfada görünür */
+let BT;const bildir=(m,a,f)=>{const o=d.getElementById('bld');if(o)o.remove();clearTimeout(BT);const b=el('div');b.id='bld';b.setAttribute('role','status');b.append(el('span','',m));if(a){const x=el(typeof f=='string'?'a':'button','',a);if(typeof f=='string')x.href=f;else{x.type='button';x.onclick=()=>{b.remove();f()}}b.append(x)}([...$$('dialog')].filter(x=>x.open).pop()||d.body).append(b);BT=setTimeout(()=>b.remove(),6000)};
+const Liste=window.Liste={oku,yaz,bildir,var:k=>oku().some(x=>x.k===k),sil:k=>{const l=oku(),i=l.findIndex(x=>x.k===k);if(i<0)return;const e=l.splice(i,1)[0];yaz(l);bildir('Listeden çıkarıldı.','Geri al',()=>{const n=oku();if(!n.some(x=>x.k===k)){n.splice(i,0,e);yaz(n)}})},
+ ekle:(k,p)=>{const l=oku(),ad=k.split('|')[0],v=l.find(x=>x.k===k);if(v){v.a=(v.a||1)+1;yaz(l);bildir(ad+': '+v.a+' adet oldu.','Listemi aç','/listem/');return true}if(l.length>=60){bildir('Listede en çok 60 ürün olabilir.','Listemi aç','/listem/');return false}l.push({k,p:+p||0});say('add_to_list');yaz(l);bildir(ad+' listene eklendi.','Listemi aç','/listem/');return true},
+ adet:(k,n)=>{const l=oku(),v=l.find(x=>x.k===k);if(!v)return;if(n<1)return Liste.sil(k);v.a=Math.min(99,n);yaz(l)},cevir:(k,p)=>Liste.var(k)?(Liste.sil(k),false):Liste.ekle(k,p)};
 function isaretle(){const l=oku(),K=new Set(l.map(x=>x.k));$$('[data-l]').filter(b=>b.classList.contains('ekle')).forEach(b=>{const v=K.has(b.dataset.l),y=b.classList.contains('yz');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.textContent=y?(v?'✓ Listende':'+ Listeme ekle'):v?'✓':'+'});
  const t=$('.tab [data-t=listem]');if(t){let i=$('i',t);if(l.length){if(!i){i=el('i');t.append(i)}i.textContent=l.length}else if(i)i.remove()}
- const s=$('#lsv');if(s){s.hidden=!l.length;const b=$('b',s);if(b)b.textContent=`Listende ${l.length} ürün var`}}
+ const h=$('.lsh');if(h){let i=$('i',h);if(l.length){if(!i){i=el('i');h.append(i)}i.textContent=l.length}else if(i)i.remove()}}
 Liste.isaretle=isaretle;
 d.addEventListener('click',e=>{const b=e.target.closest('.ekle[data-l]');if(b){e.preventDefault();Liste.cevir(b.dataset.l,b.dataset.p);return}
  const h=e.target.closest('.hzr button');if(h){const g=d.getElementById(h.parentNode.dataset.i);if(g){g.value=h.textContent.replace(/\s*TL$/,'');g.dispatchEvent(new Event('input',{bubbles:true}))}return}
@@ -26,4 +30,4 @@ $$('.tab [data-t]').forEach(a=>{const t=a.dataset.t;if(t=='hesap')a.onclick=e=>{
 const P=d.getElementById('asb'),dar=matchMedia('(max-width:860px)');if(P){let y=scrollY,f=false;const g=v=>P.classList.toggle('gz',dar.matches&&(v||f));addEventListener('scroll',()=>{const n=scrollY;if(Math.abs(n-y)>8){g(n>y&&n>80);y=n}},{passive:true});d.addEventListener('focusin',e=>{if(e.target.matches('main input,main select,main textarea')){f=true;g(true)}});d.addEventListener('focusout',()=>{f=false;g(false)});P.setAttribute('aria-label',"Pinti'ye sor")}
 /* son seçilen il */
 const IL=d.getElementById('il');if(IL){try{const v=localStorage.getItem('il');if(v&&[...IL.options].some(o=>o.value==v)){IL.value=v;IL.dispatchEvent(new Event('change'))}}catch(e){}IL.addEventListener('change',()=>{try{localStorage.setItem('il',IL.value)}catch(e){}})}
-isaretle();addEventListener('storage',isaretle)})();
+isaretle();addEventListener('storage',()=>{isaretle();d.dispatchEvent(new Event('liste'))})})();
