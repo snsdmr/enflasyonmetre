@@ -9,12 +9,12 @@ function al(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)thro
 function kur(){al(A).then(function(j){
   q('[data-k]').forEach(function(e){var x=j.data[e.dataset.k];if(!x||!x.selling||!x.buying)return;
     q2(e,'.sa_',para(x.selling,e.dataset.tam)+' TL');q2(e,'.al_',para(x.buying,e.dataset.tam)+' TL');
-    var d=e.querySelector('.dg_');if(d){yaz(d,deg(x.change||0));if(d.dataset.r)d.className='dg_ '+(x.change>.004?'up':x.change<-.004?'down':'')}});
+    var d=e.querySelector('.dg_');if(d){yaz(d,deg(x.change||0));if(d.dataset.r)d.className='dg_ '+(x.change>.004?'art':x.change<-.004?'dus':'')}});
   q('.psa').forEach(function(e){yaz(e,j.meta.updated_at.slice(11,16))});
   window.PIYASA=j.data;document.dispatchEvent(new Event('piyasa'))}).catch(function(){})}
 function q2(e,s,t){var x=e.querySelector(s);if(x)yaz(x,t)}
 function trafik(){var L=q('[data-trafik]');if(!L.length)return;al(T).then(function(j){if(typeof j.TI!=='number')throw 0;
-  L.forEach(function(e){q2(e,'.sa_','%'+j.TI);q2(e,'.dg_','Avrupa %'+j.TI_Av+', Anadolu %'+j.TI_An)})})
+  L.forEach(function(e){q2(e,'.sa_','%'+j.TI);q2(e,'.dg_','Avrupa '+j.TI_Av+', Anadolu '+j.TI_An)})})
   .catch(function(){L.forEach(function(e){if(e.querySelector('.sa_').textContent==='–')q2(e,'.dg_','şu an alınamadı')})})}
 function hep(){if(!document.hidden){kur();trafik()}}
 hep();setInterval(hep,60000);document.addEventListener('visibilitychange',hep);
