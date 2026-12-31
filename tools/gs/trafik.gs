@@ -55,7 +55,7 @@ function trafikCihaz_(ad, tur, kayit) {
   ad = trafikAd_(ad); if (!ad) return;
   try { kilitli_(function () {
     var P = PropertiesService.getScriptProperties(), K = JSON.parse(P.getProperty('TRF_CIHAZ') || '{}'), o = K[ad];
-    if (!o) { if (Object.keys(K).length >= 20) return; o = K[ad] = {}; }
+    if (!o) { if (Object.keys(K).length >= 20) return; if (!Object.keys(K).length) P.setProperty('TRF_BAS', String(Date.now())); o = K[ad] = {}; }
     o.t = /^(bilgisayar|telefon|televizyon|modem|iphone)$/.test(tur) ? tur : 'cihaz'; o.g = Date.now(); if (kayit) o.k = o.g;
     P.setProperty('TRF_CIHAZ', JSON.stringify(K));
   }); } catch (e) { console.log('cihaz ' + e); }
@@ -72,7 +72,7 @@ function trafikEkran_(q) {
 }
 /** Zamanlayıcı 15 dakikada bir çalıştırır: biten dilimde hiç kayıt yoksa site sahibine haber verir; düzelince bir kez daha. */
 function trafikBekci() {
-  var P = PropertiesService.getScriptProperties(); if ((P.getProperty('TRF_CIHAZ') || '{}') === '{}') return;
+  var P = PropertiesService.getScriptProperties(); if ((P.getProperty('TRF_CIHAZ') || '{}') === '{}' || Date.now() - P.getProperty('TRF_BAS') < 36e5) return;
   var d = new Date(), k = trafikDilim_(d), on = trafikDilim_(new Date(d.getTime() - (+Utilities.formatDate(d, 'Europe/Istanbul', 'm') - +k.slice(-2) + 1) * 6e4)), C = CacheService.getScriptCache();
   var var_ = function (x) { if (C.get('trf_' + x)) return true; var s = kayitSayfa_('trafik', ['dilim', 'indeks', 'ilce', 'yapi', 'cihaz']), n = s.getLastRow(), a = Math.max(2, n - 3); return n > 1 && s.getRange(a, 1, n - a + 1, 1).getValues().some(function (r) { return String(r[0]).replace(/^'/, '') === x; }); };
   var al = JSON.parse(P.getProperty('TRF_ALARM') || 'null'), S = function (x) { return x.slice(11).replace(':', '.'); };
