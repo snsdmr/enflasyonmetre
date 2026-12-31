@@ -61,6 +61,8 @@ CIZ = {
 "kirtasiye": ("#ffb3ab", y("M16 10h32v46H16z", W) + y("M16 10h8v46h-8z", K) + cz("M29 21h13M29 30h13M29 39h8", T, 3)),
 "elektrik": ("#c9b6ff", y("M32 8q17 0 17 17 0 8-7 15v5H22v-5q-7-7-7-15Q15 8 32 8z", Y) + y("M23 47h18v9H23z", "#9aa3b5") + cz("M27 26l5 5 5-5M32 31v12", O, 3)),
 "saglik": ("#ffd98a", y("M10 18h44v36H10z", W) + cz("M24 18v-7h16v7", I, 4) + y("M28 26h8v7h7v8h-7v7h-8v-7h-7v-8h7z", R)),
+"beyaz": ("#8fe3f5", y("M18 8h28v48H18z", W) + y("M18 24h28v3H18z", "#c9cfdd") + cz("M24 14v5M24 32v9", K, 3)),
+"koltuk": ("#ffd98a", y("M16 16h32q4 0 4 4v16H12V20q0-4 4-4z", G) + y("M8 30q0-4 4-4t4 4v6h32v-6q0-4 4-4t4 4v18H8z", T) + y("M12 48h5v7h-5zM47 48h5v7h-5z", B)),
 "sepet": ("#8fe3f5", y("M8 26h48l-6 28H14z", R) + cz("M18 26l9-15M46 26l-9-15", I, 4) + cz("M23 33v14M32 33v14M41 33v14", W, 3)),
 }
 # (çizim, kalem adında aranan parça): ilk uyan kazanır
