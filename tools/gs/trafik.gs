@@ -30,10 +30,12 @@ function trafikVer_() {
   return ContentService.createTextOutput(o).setMimeType(ContentService.MimeType.JSON);
 }
 /** Kendi cihazlarımız: önce sorar (?f=trafiksor), dilim boşsa İBB'nin yol verisini olduğu gibi yollar; hesabı burası yapar.
- *  y=1 olanlar (telefon, televizyon) dilimin ilk 5 dakikasını bilgisayara ve modeme bırakır. */
+ *  y=1 olanlar (telefon, televizyon) açık bir bilgisayar ya da modem varsa dilimin ilk 5 dakikasını ona bırakır. */
 function trafikBos_(yedek) {
   var d = new Date(), k = trafikDilim_(d); if (CacheService.getScriptCache().get('trf_' + k)) return 0;
-  return yedek && (+Utilities.formatDate(d, 'Europe/Istanbul', 'm') - +k.slice(-2)) < 5 ? 0 : 1;
+  if (!yedek || (+Utilities.formatDate(d, 'Europe/Istanbul', 'm') - +k.slice(-2)) >= 5) return 1;
+  var K = JSON.parse(PropertiesService.getScriptProperties().getProperty('TRF_CIHAZ') || '{}');   // öncelik yalnızca son 20 dakikada görülen bilgisayar ya da modem varsa
+  return Object.keys(K).some(function (x) { return /bilgisayar|modem/.test(K[x].t) && d.getTime() - K[x].g < 12e5; }) ? 0 : 1;
 }
 function trafikHam_(z, ad) {
   if (!Array.isArray(z.Data) || z.Data.length < 5000 || z.Data.length > 20000) return { hata: 'istek' };
