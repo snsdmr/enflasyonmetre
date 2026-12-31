@@ -30,14 +30,25 @@ def magazalar(LAST, U, EKU):
         z = json.load(open(y, encoding="utf-8")); alan = "beyaz" if "/beyaz-" in y else "mobilya"
         if abs((g(z["d"]) - g(LAST)).days) > 3: print("eski, atlandı:", y, z["d"]); continue
         T = defaultdict(dict)
-        for ad, f, tur, *_ in z["u"].values(): T[tur][ad] = min(f, T[tur].get(ad, f))
+        for ad, f, tur, *_ in z["u"].values():
+            tur = gercek_tur(ad, tur)
+            if tur: T[tur][ad] = min(f, T[tur].get(ad, f))
         for tur, L in T.items():
-            v = sorted(L.values()); orta = v[len(v) // 2]
             for ad, f in L.items():
-                if f < .2 * orta: continue                     # türüne göre çok ucuz: büyük ihtimalle parça ya da aksesuar
                 u = [ad, tur, "beyaz" if alan == "beyaz" else "koltuk", [[z["ad"], f, 0, ""]], z["ad"]]; EKU.append(u); DAYANIKLI[alan].append(u)
         O.append(z["ad"]); print(z["ad"], len(z["u"]), "model")
     return O
+PARCA = r"kolça[ğk]|\bped[i]?\b|evcil|oturma yeri|aya[ğk]ı|ek ünite|tablası|latası|perdesi|rafı\b|şiltesi|aynası|standı|kılıf|minder"
+def gercek_tur(ad, tur):
+    """Yedek parça ve aksesuar None; takım, çocuk ve bahçe ürünleri kendi türüne: 'en ucuz kanepe' bir kolçak çıkmasın"""
+    a = ad.replace("I", "ı").replace("İ", "i").lower()
+    if re.search(PARCA, a): return None
+    if tur in ("Masa", "Sandalye", "Çalışma masası") and re.search(r"seti\b|takımı|\bve\b.*(sandalye|tabure)", a): return "Masa takımı"
+    if tur in MOBILYA and re.search(r"bebek|çocuk|mama sandalye", a): return "Çocuk mobilyası"
+    if tur in MOBILYA and "bahçe" in a: return "Bahçe mobilyası"
+    if "oyuncu kolt" in a: return "Oyuncu koltuğu"
+    return tur
+MOBILYA = {"Kanepe", "Yatak", "Sehpa", "Masa", "Koltuk", "Çalışma masası", "Sandalye", "TV ünitesi", "Şifonyer", "Komodin", "Karyola", "Kitaplık", "Yataklı kanepe", "Gardırop"}
 DAYANIKLI = {"beyaz": [], "mobilya": []}
 
 def degisenler(L):
