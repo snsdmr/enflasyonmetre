@@ -6,5 +6,19 @@ jobs:
     timeout-minutes: 6
     steps:
       - run: |
-          for u in "https://biletiniz.com/robots.txt" "https://biletiniz.com/content/otobus-bileti/istanbul-ankara" "https://www.obilet.com/robots.txt" "https://www.obilet.com/otobus-bileti/istanbul-ankara" "https://www.ibilet.com/robots.txt" "https://www.kamilkoc.com.tr/robots.txt" "https://openapi.izmir.bel.tr/api/izum/otoparklar" "https://www.flixbus.com.tr/robots.txt" "https://www.pamukkale.com.tr/robots.txt"; do
-            echo "ADRES $u"; curl -sL -m 20 -A "enflasyonmetre-bot/1.0 (+https://enflasyonmetre.online)" -o o.txt -w "KOD %{http_code} %{size_download} %{content_type}\n" "$u" || true; echo "ICERIK $(head -c 700 o.txt | tr '\n' ' ')"; rm -f o.txt; done
+          U="enflasyonmetre-bot/1.0 (+https://enflasyonmetre.online)"
+          curl -s -A "$U" https://www.obilet.com/robots.txt | sed -n '/^User-agent: \*/,$p' | grep -i "otobus\|seferler\|kullanim\|Disallow: /\*" | sed 's/^/ROBOT /'
+          curl -sL -A "$U" https://www.obilet.com/otobus-bileti/istanbul-ankara -o a.html
+          python3 - <<'P'
+          import re,html
+          t=open('a.html',encoding='utf-8').read()
+          for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>',t,re.S): print('LD',re.sub(r'\s+',' ',m)[:900])
+          x=re.sub(r'\s+',' ',html.unescape(re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>',' ',t,flags=re.S)))
+          for m in list(re.finditer(r'\d[\d.,]* ?TL',x))[:14]: print('TL',x[max(0,m.start()-110):m.end()+50])
+          P
+          curl -sL -A "$U" https://www.obilet.com/kullanim-kosullari -o k.html -w "KOSUL %{http_code}\n"
+          python3 - <<'P'
+          import re,html
+          x=re.sub(r'\s+',' ',html.unescape(re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>',' ',open('k.html',encoding='utf-8').read(),flags=re.S)))
+          for m in list(re.finditer(r'robot|otomatik|örümcek|kopyala|veri taban|ticari ama|crawler|scrap',x,re.I))[:14]: print('SART',x[max(0,m.start()-160):m.end()+160])
+          P
