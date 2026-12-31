@@ -1,6 +1,6 @@
 """Aktüel katalog rehberi: her firmanın kendi yayınladığı güncel kataloğuna bağlantı verir.
 Katalog görseli ya da fiyatı kopyalanmaz, saklanmaz; broşürlerin hakları firmalara aittir."""
-import html, os
+import datetime, html, json, os
 
 # (grup, ad, yayın düzeni / içerik, resmi adres)
 FIRMA = [
@@ -24,19 +24,28 @@ FIRMA = [
 ]
 ESKI = ("bim", "bizim-toptan", "file", "onur-market", "diger-kataloglar", "kataloglar-derleme", "hakmar", "a101", "migros")   # kaldırılan arşiv sayfaları
 CSS = """<style>
-.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px;margin:16px 0}
-.kk{background:#fff;border:2px solid #14161f;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
-.kk h3{margin:0;font-size:1.25rem}.kk p{margin:0;flex:1;font-size:15px}.kk .btn{align-self:flex-start;font-size:15px;padding:10px 18px;min-height:44px}
-.kf{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.kf a{border:2px solid #14161f;border-radius:99px;padding:8px 14px;font-weight:700;text-decoration:none;color:#14161f;background:#fff}
+.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kk{padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 0 .5px var(--line)}.kk h3{margin:0;font-size:18px}.kk p{margin:0;flex:1;font-size:15px;color:var(--mut)}.kk .btn{align-self:flex-start;font-size:15px;padding:8px 16px;min-height:44px;margin-top:8px;display:inline-flex;align-items:center}
+.br_{border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:12px 0;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}.br_ h3{margin:0;font-size:19px}.br_ p{margin:2px 0 0;color:var(--mut)}.br_ div+div{display:flex;flex-wrap:wrap;gap:10px}
+.on_{border:0;border-radius:12px;padding:0;width:min(1100px,calc(100vw - 32px));height:min(920px,calc(100dvh - 32px));max-width:none;max-height:none;overflow:hidden}.on_::backdrop{background:#00000080}.on_ div{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 22px;border-bottom:1px solid var(--line)}.on_ b{flex:1;font-size:18px}.on_ iframe{border:0;width:100%;height:calc(100% - 66px);display:block}
 </style>"""
+
+def brosurler(D, E):
+    """Marketin PDF olarak yayımladığı broşür: önizleme ve indirme marketin kendi dosyasından."""
+    if not os.path.exists("veri/brosur.json"): return ""
+    z = json.load(open("veri/brosur.json", encoding="utf-8")); bugun = datetime.datetime.now(datetime.timezone.utc).date()
+    if (bugun - datetime.date.fromisoformat(z["d"])).days > 8: return ""      # eski broşür gösterilmez
+    return ("<h2>PDF broşürler</h2><p class='alt_'>Marketin kendi yayımladığı dosyalar. Burada önizle ya da indir.</p>" + "".join(
+        f"<div class='br_'><div><h3>{E(m)}: {E(ad)}</h3><p>{E(t)}</p></div><div><a class='btn' data-pdf='{E(m)}: {E(ad)}' href='{E(u)}' target='_blank' rel='noopener'>Önizle</a><a class='btn ac_' href='{E(u)}' target='_blank' rel='noopener' download>PDF'yi indir</a></div></div>" for m, ad, t, u in z["b"])
+        + """<script>document.querySelectorAll('[data-pdf]').forEach(function(a){a.onclick=function(e){if(!navigator.pdfViewerEnabled||innerWidth<700)return;e.preventDefault();var d=document.createElement('dialog');d.className='on_';d.innerHTML='<div><b></b><a class="btn ac_" target="_blank" rel="noopener">PDF\'yi indir</a><button class="btn" type="button">Kapat</button></div><iframe title="Broşür önizleme"></iframe>';d.querySelector('b').textContent=a.dataset.pdf;d.querySelector('a').href=d.querySelector('iframe').src=a.href;d.querySelector('button').onclick=function(){d.close()};d.onclick=function(x){if(x.target===d)d.close()};d.onclose=function(){d.remove()};document.body.append(d);d.showModal()}})</script>""")
 
 def uret(D, page, slug, tr_date):
     E = html.escape
     gr = []
     for f in FIRMA:
         if f[0] not in gr: gr.append(f[0])
-    b = (CSS + f"<h1>Aktüel kataloglar</h1><p class='lead'>{len(FIRMA)} firmanın katalog sayfası tek yerde. Düğme firmanın kendi sitesini açar, yani firma yeni kataloğu yayınladığında sen de onu görürsün.</p>"
-         + '<div class="kf">' + "".join(f'<a href="#{slug(g)}">{E(g)}</a>' for g in gr) + "</div>")
+    b = (CSS + f"<h1>Aktüel kataloglar</h1><p class='lead'>{len(FIRMA)} firmanın katalog sayfası tek yerde. Düğme firmanın kendi sitesini açar, yani firma yeni kataloğu yayınladığında sen de onu görürsün.</p>" + brosurler(D, E)
+         + '<div class="cip" style="margin-top:28px">' + "".join(f'<a href="#{slug(g)}">{E(g)}</a>' for g in gr) + "</div>")
     for g in gr:
         b += f'<h2 id="{slug(g)}">{E(g)}</h2><div class="kt">' + "".join(
             f'<article class="kk" id="{slug(a)}"><h3>{E(a)}</h3><p>{E(t)}</p><a class="btn" href="{E(u)}" target="_blank" rel="noopener" aria-label="{E(a)} kataloğunu aç (yeni sekme)">Kataloğu aç</a></article>'

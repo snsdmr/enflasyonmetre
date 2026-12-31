@@ -38,6 +38,8 @@ jobs:
           pattern: fiyat-*
           path: veri
           merge-multiple: true
+      - run: python3 tools/brosur_topla.py
+        continue-on-error: true
       - name: Kaydet
         run: |
           git config user.name "enflasyonmetre-bot"
