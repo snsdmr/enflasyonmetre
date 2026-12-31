@@ -1,0 +1,65 @@
+name: Cihaz dosyalari
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: |
+          set SESSIZ=1
+          mkdir "%LOCALAPPDATA%\EnflasyonmetreTrafik"
+          (echo http://127.0.0.1:8099/arsiv& echo http://127.0.0.1:8099/ibb)> "%LOCALAPPDATA%\EnflasyonmetreTrafik\test.txt"
+          start /b python cihaz\sahte.py > sahte.txt 2>&1
+          ping -n 4 127.0.0.1 >nul
+          call cihaz\trafik-kur.bat
+          echo ---- gorev
+          schtasks /Query /TN EnflasyonmetreTrafik /V /FO LIST
+          type sahte.txt
+          echo ---- dogrudan
+          powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\EnflasyonmetreTrafik\trafik.ps1"
+          type "%LOCALAPPDATA%\EnflasyonmetreTrafik\son.txt"
+          type sahte.txt
+          call cihaz\trafik-kaldir.bat
+          if exist "%LOCALAPPDATA%\EnflasyonmetreTrafik" (echo KALDI) else (echo TEMIZ)
+          findstr POST sahte.txt
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 cihaz/iphone.py ham.shortcut
+          mkdir -p out; perl -e 'alarm 120; exec @ARGV' shortcuts sign --mode anyone --input ham.shortcut --output out/trafik.shortcut || echo IMZA-OLMADI
+          ls -l out; head -c 4 out/trafik.shortcut || true
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone, path: out, if-no-files-found: ignore }
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; bash cihaz/android/yap.sh out/trafik.apk; bash cihaz/android/yap.sh deneme.apk deneme
+          sudo chmod 666 /dev/kvm || true
+          (python3 cihaz/sahte.py > sahte.txt 2>&1 &)
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          script: bash cihaz/android/dene.sh
+      - run: cat sahte.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out }
+  topla:
+    needs: [windows, iphone, android]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: gelen, merge-multiple: true }
+      - run: |
+          git config user.name enflasyonmetre-bot; git config user.email bot@enflasyonmetre.online
+          git checkout -b cihaz-cikti; git add -f gelen; git commit -qm "cihaz ciktilari"; git push -qf origin cihaz-cikti
