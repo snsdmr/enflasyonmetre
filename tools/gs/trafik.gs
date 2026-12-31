@@ -84,12 +84,41 @@ function trafikBekci() {
   } else if (al) { P.deleteProperty('TRF_ALARM'); trafikHaber_('Trafik kaydı yeniden başladı', 'Boşluk saat ' + S(al.bas) + ' diliminde başlamıştı, saat ' + S(on) + ' kaydı geldi.'); }
 }
 function trafikHaber_(konu, metin) {
-  metin += '\n\nHangi cihaz ne zaman kaydetti:\nhttps://enflasyonmetre.online/cihaz/#' + yonetimAnahtar_() + '\n\nBu bağlantı yalnızca sana özel, kimseyle paylaşma.';
+  metin += '\n\nHangi cihaz ne zaman kaydetti:\nhttps://enflasyonmetre.online/cihaz/';
   var P = PropertiesService.getScriptProperties(), tk = P.getProperty('TG_TOKEN'), ch = P.getProperty('TG_CHAT');
-  try {
-    if (tk && ch) UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/sendMessage', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ chat_id: ch, text: konu + '\n\n' + metin }), muteHttpExceptions: true });
-    UrlFetchApp.fetch('https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec', { method: 'post', muteHttpExceptions: true, payload: { s: 'enflasyonmetre.online', name: konu, email: '', message: metin } });
-  } catch (e) { console.log('trafik haber ' + e); }
+  try { if (tk && ch) UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/sendMessage', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ chat_id: ch, text: konu + '\n\n' + metin }), muteHttpExceptions: true }); } catch (e) { console.log('tg ' + e); }
+  trafikPosta_(konu, metin);
 }
-/** Bir kez elle: ekran bağlantısını mail atar. */
-function trafikEkranMail() { trafikHaber_('Trafik cihazları ekranın hazır', 'Cihazları buradan kurabilir, hangisinin ne zaman kayıt yaptığını görebilirsin. Bir dilim boş geçerse bu adrese haber gelecek.'); }
+/** Alıcı adresi burada seçilemez: servis yalnızca site sahibinin kendi adresine yollar. */
+function trafikPosta_(konu, metin) {
+  try { return UrlFetchApp.fetch('https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec', { method: 'post', muteHttpExceptions: true, payload: { s: 'enflasyonmetre.online', name: konu, email: '', message: metin } }).getResponseCode() < 400; } catch (e) { console.log('posta ' + e); return false; }
+}
+/** Kayıt ekranına giriş: önce şifre, sonra maile giden tek kullanımlık kod. Şifre ilk girişte belirlenir ve yalnızca özeti saklanır. */
+function cihazApi_(q) {
+  var P = PropertiesService.getScriptProperties(), C = CacheService.getScriptCache(), S = JSON.parse(P.getProperty('CIHAZ_SIFRE') || 'null');
+  var oturumlar = function () { return JSON.parse(P.getProperty('CIHAZ_OTURUM') || '[]').filter(function (x) { return x[1] > Date.now(); }); };
+  if (q.is === 'durum') return { kurulu: S ? 1 : 0 };
+  if (q.is === 'kod') {
+    var s = String(q.sifre || ''), y = +(C.get('chz_yanlis') || 0); if (s.length < 8 || s.length > 64) return { hata: 'kisa' };
+    if (y >= 8) return { hata: 'kilit' };
+    if (S && uyeSifre_(s, S.t) !== S.h) { C.put('chz_yanlis', String(y + 1), 900); return { hata: 'sifre' }; }
+    if (!uyeSay_('chz_kod', 1800, 6)) return { hata: 'cok' };
+    var id = Utilities.getUuid(), kod = ('00000' + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 1000000).slice(-6), t = Utilities.getUuid();
+    C.put('chz_' + id, JSON.stringify({ k: uyeOzet_(kod + id), n: 0, y: S ? null : { t: t, h: uyeSifre_(s, t) } }), 600);
+    if (!trafikPosta_('Giriş kodun: ' + kod, 'Trafik cihazları ekranı için giriş kodun: ' + kod + '\n\n10 dakika geçerli, bir kez kullanılır.' + (S ? '' : '\n\nBu kodu yazınca az önce seçtiğin şifre geçerli olacak.') + '\n\nBu kodu sen istemediysen kimseye verme' + (S ? ', şifreni bilen biri var demektir.' : '.'))) return { hata: 'posta' };
+    return { id: id };
+  }
+  if (q.is === 'gir') return kilitli_(function () {
+    if (!KIMLIK.test(String(q.id || ''))) return { hata: 'istek' };
+    var a = 'chz_' + q.id, z = JSON.parse(C.get(a) || 'null'); if (!z || z.n >= 5) return { hata: 'sure' };
+    if (uyeOzet_(String(q.kod || '').replace(/\D/g, '') + q.id) !== z.k) { z.n++; C.put(a, JSON.stringify(z), 600); return { hata: 'kod' }; }
+    C.remove(a);
+    if (z.y) { if (P.getProperty('CIHAZ_SIFRE')) return { hata: 'sure' }; P.setProperty('CIHAZ_SIFRE', JSON.stringify(z.y)); }
+    var j = Utilities.getUuid() + Utilities.getUuid(), L = oturumlar().slice(-5); L.push([uyeOzet_(j), Date.now() + 30 * 864e5]); P.setProperty('CIHAZ_OTURUM', JSON.stringify(L)); return { oturum: j };
+  });
+  var o = uyeOzet_(String(q.oturum || '')), L = oturumlar(); if (!L.some(function (x) { return x[0] === o; })) return { hata: 'yetki' };
+  if (q.is === 'cikis') { P.setProperty('CIHAZ_OTURUM', JSON.stringify(L.filter(function (x) { return x[0] !== o; }))); return { tamam: 1 }; }
+  return q.is === 'ekran' ? trafikEkran_(q) : { hata: 'istek' };
+}
+/** Şifre unutulursa editörden elle çalıştırılır: şifre ve açık oturumlar silinir, ilk girişte yenisi belirlenir. */
+function cihazSifreSil() { var P = PropertiesService.getScriptProperties(); P.deleteProperty('CIHAZ_SIFRE'); P.deleteProperty('CIHAZ_OTURUM'); }

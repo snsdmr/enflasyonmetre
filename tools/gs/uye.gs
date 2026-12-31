@@ -6,7 +6,7 @@ function api_(q) {
   if (q.action === 'fisSonuc') return fisSonuc_(q);
   if (q.action === 'fisUnut') return fisUnut_(q);
   if (q.action === 'soru' || q.action === 'soruIz') { try { return fisJson_(q.action === 'soru' ? soru_(q) : soruIz_(q)); } catch (e) { console.log('soru ' + e); return fisJson_({ hata: 'sunucu' }); } }
-  var Y = { yayinla: yayinla_, yayinKaldir: yayinKaldir_, yorum: yorumYaz_, yonetim: yonetim_ };
+  var Y = { yayinla: yayinla_, yayinKaldir: yayinKaldir_, yorum: yorumYaz_, yonetim: yonetim_, cihaz: cihazApi_ };
   if (Object.prototype.hasOwnProperty.call(Y, q.action)) { try { return fisJson_(Y[q.action](q)); } catch (e) { console.log('yayin ' + e); return fisJson_({ hata: 'sunucu' }); } }
   var F = { kayit: uyeKayit_, giris: uyeGiris_, cikis: uyeCikis_, fisKaydet: uyeFis_, fislerim: uyeFisler_, fisSil: uyeFisSil_, uyari: uyeUyari_, hesapSil: uyeSil_ };
   if (!Object.prototype.hasOwnProperty.call(F, q.action)) return fisJson_({ hata: 'istek' });

@@ -60,7 +60,6 @@ function yonetimAnahtar_() { var P = PropertiesService.getScriptProperties(), k 
 function yonetim_(q) {
   if (!uyeSay_('yonetim', 60, 60)) return { hata: 'cok' };
   if (String(q.anahtar || '').length < 60 || uyeOzet_(String(q.anahtar)) !== uyeOzet_(yonetimAnahtar_())) return { hata: 'yetki' };
-  if (q.is === 'cihazlar') return trafikEkran_(q);
   var s = kayitSayfa_('yayin', YAYIN_BAS), y = kayitSayfa_('yorum', YORUM_BAS);
   if (q.is === 'resim') return yayinResim_(q.id, true);
   if (q.is === 'karar') return kilitli_(function () {
