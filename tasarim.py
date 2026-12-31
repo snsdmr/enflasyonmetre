@@ -32,8 +32,8 @@ FILE = f'''<svg viewBox="0 0 520 430" aria-hidden="true"><ellipse cx="260" cy="4
 <path d="M120 196h282v20H120z" fill="{R}"/>
 <path d="M418 316h62l-8 22c10 16 9 42-3 60h-40c-12-18-13-44-3-60z" fill="{W}" fill-opacity=".6"/><path d="M426 344h46c7 16 5 36-5 50h-36c-10-14-12-34-5-50z" fill="#b3261e"/><path d="M400 396h98v9h-98z" fill="{Y}"/><path d="M436 300c-8-11 8-17 0-30M460 300c-8-11 8-17 0-30" fill="none" stroke="{W}" stroke-width="6" stroke-linecap="round"/></svg>'''
 SEPET_PIC = f'<svg viewBox="0 0 230 150" aria-hidden="true"><path d="M50 60C50 10 180 10 180 60" fill="none" stroke="{R}" stroke-width="9"/><circle cx="76" cy="58" r="19" fill="{R}"/><circle cx="114" cy="52" r="20" fill="{G}"/><circle cx="152" cy="58" r="18" fill="#ff9d2e"/><path d="M14 66h202l-20 80H34z" fill="{K}"/><path d="M8 58h214v17H8z" fill="{T}"/><path d="M62 88v46M96 88v46M134 88v46M168 88v46" stroke="{W}" stroke-width="6" stroke-linecap="round"/></svg>'
-NAV = [("Fiyat ara", "/fiyatlar/"), ("İndirimler", "/indirimler/"), ("Marketler", "/market/"), ("Sepet", "/sepet/"), ("Akaryakıt", "/akaryakit/"), ("Hesaplama", "/enflasyon-hesaplama/"), *((("Fiş analizi", "/fis/"),) if __import__("os").path.exists("fis_acik.txt") else ())]
-LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M0 0h64v64H0z" fill="#e30a17"/><path d="M12 43a20 20 0 0 1 40 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M32 43 44 25" stroke="#ffd21f" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="43" r="6" fill="#ffd21f"/></svg>'
+NAV = [("Fiyat ara", "/fiyatlar/"), ("İndirimler", "/indirimler/"), ("Marketler", "/market/"), ("Sepet", "/sepet/"), ("Akaryakıt", "/akaryakit/"), ("Hesaplama", "/enflasyon-hesaplama/"), ("Pinti'ye sor", "/sor/"), *((("Fiş analizi", "/fis/"),) if __import__("os").path.exists("fis_acik.txt") else ())]
+LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M0 0h64v64H0z" fill="#fff"/><path d="M12 43a20 20 0 0 1 40 0" fill="none" stroke="#dc0005" stroke-width="8" stroke-linecap="round"/><path d="M32 43 44 25" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="43" r="6" fill="#1d1d1f"/></svg>'
 _sv = __import__("hashlib").md5(open("assets/site.js", "rb").read()).hexdigest()[:8]
 _ti = lambda d: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
 # telefondaki alt menü: (kısa ad, adres, betik anahtarı, çizim)
@@ -47,7 +47,7 @@ def nav(path):
     ak = next((v for k, v in kok.items() if path.startswith(k)), path)
     on = lambda u: u == ak if u == "/" else ak.startswith(u)
     return '<header><div><a class="logo" href="/">' + LOGO + 'Enflasyonmetre</a><nav aria-label="Bölümler">' + "".join(f'<a href="{u}"{" aria-current=page" if on(u) else ""}>{t}</a>' for t, u in NAV) + "</nav>" + HESAP + "</div></header>" + '<nav class="tab" aria-label="Alt menü">' + "".join(f'<a href="{u}" data-t="{k}"{" aria-current=page" if u[0] == "/" and on(u) else ""}>{_ti(d)}{x}</a>' for x, u, k, d in TAB) + f'</nav><script defer src="/assets/site.js?v={_sv}"></script>'
-FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">'
+FONT = '<link rel="preload" href="/assets/yazi/inter-latin.woff2" as="font" type="font/woff2" crossorigin>'
 def ust(path, grup=None):
     """Sayfa başlığının rengi ve çizimi."""
     if grup: return "#1cc5c0", PIC[GRUP_PIC.get(grup, "gida")]

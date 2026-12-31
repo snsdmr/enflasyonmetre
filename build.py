@@ -18,7 +18,7 @@ for x in D["products"]:
 if _deg:
     json.dump(D, open("data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 _dosya = ikon.dosya
-ikon.dosya = lambda: re.sub(r'(<path d="M0 0h64v64H0z" fill=")[^"]+', r"\1#e8eff0", _dosya())
+ikon.dosya = lambda: re.sub(r'(<path d="M0 0h64v64H0z" fill=")[^"]+', r"\1#f3f3f5", _dosya())
 os.makedirs("assets", exist_ok=True); open("assets/ikon.svg", "w", encoding="utf-8").write(ikon.dosya())
 import hashlib
 IKV = hashlib.md5(ikon.dosya().encode()).hexdigest()[:8]
@@ -176,7 +176,7 @@ def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None, tarih=None,
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{url}"><link rel="alternate" hreflang="tr" href="{url}"><link rel="alternate" hreflang="x-default" href="{url}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Enflasyonmetre"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="{robots}">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{FONT}<link rel="stylesheet" href="/assets/style.css?v={CSSV}"><meta name="theme-color" content="#0f4c5c"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{more}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{FONT}<link rel="stylesheet" href="/assets/style.css?v={CSSV}"><meta name="theme-color" content="#dc0005"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{more}
 {snip}</head><body>
 {nav(path)}
 <main>{bant}<div class="wrap">{body}
@@ -196,7 +196,7 @@ def seri_svg(s, ad="Endeks"):
     X = lambda i: 46 + i * (500 / (len(v) - 1)); Y_ = lambda a: 168 - (a - lo) / (hi - lo) * 140
     pts = " ".join(f"{X(i):.1f},{Y_(a):.1f}" for i, a in enumerate(v))
     alan = f"M{X(0):.1f},168 L" + pts.replace(" ", " L") + f" L{X(len(v)-1):.1f},168Z"
-    renk = "#e30a17" if v[-1] > v[0] else "#12a35f" if v[-1] < v[0] else "#143fa6"
+    renk = "#c20006" if v[-1] > v[0] else "#0a7a43" if v[-1] < v[0] else "#5f6066"
     deg = (v[-1] / v[0] - 1) * 100
     et = sorted({0, len(v) // 2, len(v) - 1}) if len(v) > 3 else range(len(v))
     yaz = "".join(f'<text x="{X(i):.1f}" y="196" text-anchor="{"start" if i == 0 else "end" if i == len(v) - 1 else "middle"}" font-size="12.5" fill="#555b6b">{" ".join(tr_date(s[i]["d"]).split()[:2])}</text>' for i in et)
@@ -765,10 +765,10 @@ def graf(s, ince=()):
     v = [r["v"] for r in s][-60:]; v2 = [r["v"] for r in ince][-60:]; lo, hi = min(v + v2), max(v + v2); pad = max((hi - lo) * .2, .1); lo -= pad; hi += pad
     X = lambda i: 20 + i * (520 / max(len(v) - 1, 1)); Y_ = lambda a: 170 - (a - lo) / (hi - lo) * 140
     pts = " ".join(f"{X(i):.1f},{Y_(a):.1f}" for i, a in enumerate(v))
-    ince_ = f'<polyline points="{" ".join(f"{X(i):.1f},{Y_(a):.1f}" for i, a in enumerate(v2))}" fill="none" stroke="#9db4bb" stroke-width="2.5" stroke-linejoin="round"/>' if v2 else ""
+    ince_ = f'<polyline points="{" ".join(f"{X(i):.1f},{Y_(a):.1f}" for i, a in enumerate(v2))}" fill="none" stroke="#b4b4bb" stroke-width="2.5" stroke-linejoin="round"/>' if v2 else ""
     et = range(len(v)) if len(v) <= 8 else [0, len(v) // 2, len(v) - 1]
-    return (f'<svg viewBox="0 0 560 215" role="img" aria-label="Genel endeks {tr_date(s[-len(v)]["d"])} ile {tr_date(s[-1]["d"])} arasında {fmt(v[0])} değerinden {fmt(v[-1])} değerine geldi"><path d="M20 {Y_(100):.1f}H540" stroke="#7d8494" stroke-width="2" stroke-dasharray="4 6"/>{ince_}<polyline points="{pts}" fill="none" stroke="#0f4c5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="{X(len(v)-1):.1f}" cy="{Y_(v[-1]):.1f}" r="7" fill="#0f4c5c"/>'
-            + "".join(f'<text x="{X(i):.1f}" y="{Y_(v[i]) + (26 if i and v[i] < v[i - 1] - (hi - lo) * .15 else -14):.1f}" text-anchor="{"start" if i == 0 else "end" if i == len(v) - 1 else "middle"}" font-family="Archivo,Arial" font-size="15" font-weight="700" fill="#14161f">{fmt(v[i])}</text><text x="{X(i):.1f}" y="205" text-anchor="{"start" if i == 0 else "end" if i == len(v) - 1 else "middle"}" font-family="Archivo,Arial" font-size="14" fill="#555b6b">{" ".join(tr_date(s[-len(v) + i]["d"]).split()[:2])}</text>' for i in et) + "</svg>")
+    return (f'<svg viewBox="0 0 560 215" role="img" aria-label="Genel endeks {tr_date(s[-len(v)]["d"])} ile {tr_date(s[-1]["d"])} arasında {fmt(v[0])} değerinden {fmt(v[-1])} değerine geldi"><path d="M20 {Y_(100):.1f}H540" stroke="#7d8494" stroke-width="2" stroke-dasharray="4 6"/>{ince_}<polyline points="{pts}" fill="none" stroke="#dc0005" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="{X(len(v)-1):.1f}" cy="{Y_(v[-1]):.1f}" r="7" fill="#dc0005"/>'
+            + "".join(f'<text x="{X(i):.1f}" y="{Y_(v[i]) + (26 if i and v[i] < v[i - 1] - (hi - lo) * .15 else -14):.1f}" text-anchor="{"start" if i == 0 else "end" if i == len(v) - 1 else "middle"}" font-family="Inter,Arial" font-size="15" font-weight="700" fill="#14161f">{fmt(v[i])}</text><text x="{X(i):.1f}" y="205" text-anchor="{"start" if i == 0 else "end" if i == len(v) - 1 else "middle"}" font-family="Inter,Arial" font-size="14" fill="#555b6b">{" ".join(tr_date(s[-len(v) + i]["d"]).split()[:2])}</text>' for i in et) + "</svg>")
 # --- aranan konulara özel sayfalar ---
 qa_ana = qa
 def degisen(path, h1, title, desc, liste, artan):
@@ -903,9 +903,10 @@ import resmi as _r
 nu_, nz_ = (len({p["n"] + p["m"] for p in DEG if (p["ch"] < 0) == k and not p["not_"].startswith("dün")}) for k in (True, False))
 nu_, nz_ = (sum((p["ch"] < 0) == k for p in DEG) for k in (True, False))   # /indirimler/ ve /zamlananlar/ ile aynı sayı
 hizli = [x for x in ("Süt", "Yumurta", "Elma", "Tavuk", "Ayçiçek yağı", "Peynir", "Deterjan")]
-home = f"""<div class="hero"><div><h1>Hangi markette kaça?</h1><p>Ürünü yaz. Marketlerdeki fiyatını ve nasıl değiştiğini gör.</p>
+ozet_ = [(f"{nu_} ürün", "bugün ucuzladı", "/indirimler/")] * bool(nu_) + [(f"{nz_} ürün", "bugün pahalandı", "/zamlananlar/")] * bool(nz_) + ([(E(LV[0]["m"]), "en ucuz market", "/market/")] if LV else []) + ([(f"{fmt(ist['b'])} TL", f"benzin, {E(ist['ad'])}", "/akaryakit/")] if ist else [])
+home = f"""<div class="hero"><div><div class="hl_"><h1>Hangi markette kaça?</h1><p>Ürünü yaz. Marketlerdeki fiyatını ve nasıl değiştiğini gör.</p>
 <form class="ara" action="/fiyatlar/" role="search" autocomplete="off"><input name="q" type="search" aria-label="Ürün ara" placeholder="Örneğin elma, süt, deterjan" required><button class="btn">Fiyat ara</button></form>
-<p class="hzl">""" + "".join(f'<a href="/fiyatlar/?q={__import__("urllib.parse").parse.quote(tl_lower(x))}">{x}</a>' for x in hizli) + f"""</p></div></div>
+<p class="hzl">""" + "".join(f'<a href="/fiyatlar/?q={__import__("urllib.parse").parse.quote(tl_lower(x))}">{x}</a>' for x in hizli) + "</p></div>" + ("<div class='hr_'>" + "".join(f"<a href='{u}'><b>{a}</b><span>{b}</span></a>" for a, b, u in ozet_) + "</div>" if len(ozet_) > 2 else "") + """</div></div>
 <div class="wrap">"""
 if ucuz or zam:
     home += f'<h2 class="ilk_">Bugün ne değişti?</h2><p class="alt_">{tr_date(LAST)}, önceki güne göre. Ürüne bas, bütün marketleri ve fiyat geçmişini gör.</p><div class="iki">'
@@ -954,7 +955,7 @@ def kabuk(path, title, desc, govde, ld=(), robots="index,follow,max-image-previe
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}{path}"><link rel="alternate" hreflang="tr" href="{SITE}{path}"><link rel="alternate" hreflang="x-default" href="{SITE}{path}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Enflasyonmetre"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="{robots}">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{FONT}<link rel="stylesheet" href="/assets/style.css?v={CSSV}"><meta name="theme-color" content="#0f4c5c">{cikar(ld)}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{FONT}<link rel="stylesheet" href="/assets/style.css?v={CSSV}"><meta name="theme-color" content="#dc0005">{cikar(ld)}
 {SNIP}</head><body>
 {nav(path)}
 <main>{_r.bant(LAST) if path == "/" else ""}{govde}</main>
