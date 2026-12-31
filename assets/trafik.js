@@ -1,7 +1,7 @@
 /* İstanbul trafiği: canlı değer ve geçmiş doğrudan İBB'den, ilçe ve köprü geçmişi bizim arşivden. */
 (function(){
-var B='https://tkmservices.ibb.gov.tr/web/api/TrafficData/',K=document.getElementById('trf'),R=K.dataset.r,$=function(s){return K.querySelector(s)};
-var G=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],TIP=JSON.parse(K.dataset.tip),H={},son=null,ars=null;
+var B='https://tkmservices.ibb.gov.tr/web/api/TrafficData/',K=document.getElementById('trf'),A=window.TRF,R=K?K.dataset.r:A.r,$=function(s){return K.querySelector(s)};
+var G=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],TIP=K?JSON.parse(K.dataset.tip):[],H={},son=null,ars=null;
 function al(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function gun(s){return (new Date(s.slice(0,10)+'T12:00:00Z').getUTCDay()+6)%7}
 function dk(s){return Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8,10),+s.slice(11,13),+s.slice(14,16))/6e4}
@@ -29,7 +29,7 @@ function genel(t){K.querySelectorAll('[data-a]').forEach(function(b){b.setAttrib
     var ol=t==='g'||t==='h'?P.filter(function(p,i){return t==='h'||i%6===0||i===P.length-1}).map(function(p){var s=+p[2].slice(11,13),d=p[2].slice(14,16)/60,w=gun(p[2]),n=s===23?TIP[(w+1)%7][0]:TIP[w][s+1];return [p[0],TIP[w][s]*(1-d)+n*d]}):null;
     cizgi(E,P,{ad:'İstanbul trafik yoğunluğu',ol:ol,gun:t!=='g',gunluk:t==='y',ara:t==='y'?4320:t==='g'?30:180});$('#tr-ol').hidden=!ol}).catch(function(){E.innerHTML='<p class="u-not">İBB verisi şu an alınamadı. Servis yalnızca Türkiye\'den açılıyor; VPN açıksa kapatıp dene.</p>'})}
 /* harita dosyası: ilçe ve yapıların yol parçaları */
-var HR=fetch(K.dataset.h).then(function(r){return r.text()}).then(function(t){var b=t.trim().split('\n#\n'),S=[],n36=function(s){return parseInt(s,36)};
+var HR=fetch(K?K.dataset.h:A.h).then(function(r){return r.text()}).then(function(t){var b=t.trim().split('\n#\n'),S=[],n36=function(s){return parseInt(s,36)};
   var I=b[0].split('\n').map(function(l){var k=l.indexOf(':'),L=[];l.slice(k+1).split(' ').forEach(function(p){var c=/^(\w+)\.(\w+)(\+?)$/.exec(p),s=n36(c[1]),u=n36(c[2]);L.push([s,u]);if(c[3])L.push([s+10000,u])});L.forEach(function(p){S.push(p[0])});return {ad:l.slice(0,k),L:L}});
   var Y=b[1].split('\n').map(function(l){var p=l.split(';');return {ad:p[0],t:p[1],L:p[2].split(' ').map(function(q){var c=/^(\w+)([<>])(\w+)$/.exec(q);return [n36(c[1]),n36(c[3]),c[2]]})}});return {I:I,Y:Y,S:S}});
 function hesap(L,D){var t=0,yg=0,h=0,ht=0;L.forEach(function(p){var x=D[p[0]];if(!x||!x.C)return;t+=p[1];if(x.C>=4)yg+=p[1];if(x.V>0){h+=x.V*p[1];ht+=p[1]}});return t?[Math.round(yg/t*100),ht?Math.round(h/ht):-1]:[-1,-1]}
@@ -42,11 +42,15 @@ function yerel(){return Promise.all([HR,al(B+'v4/SegmentData'),al(B+'v1/TrafficI
   var kop=Y.slice(0,4).map(function(x){var f=function(o){var L=x.L.filter(function(p){return p[2]===o}),d=durum(L,D),h=hesap(L,D)[1];return '<span>'+(o==='>'?'Anadolu yönü':'Avrupa yönü')+' <b class="c'+d+'">'+(SB[d-1]||'veri yok')+'</b> '+(h>0?h+' km/sa':'')+'</span>'};return '<button type="button" data-g="y'+x.k+'"><strong>'+x.ad+'</strong>'+f('>')+f('<')+'</button>'}).join('');$('#tr-b').innerHTML=kop;
   var A={k:'Diğer köprüler',t:'Tüneller',v:'Viyadükler',j:'Kavşaklar'};$('#tr-y').innerHTML=['j','k','t','v'].map(function(t){var L=Y.slice(4).filter(function(x){return x.t===t&&x.d}).sort(function(a,b){return b.d-a.d||a.h-b.h});return L.length?'<h3>'+A[t]+'</h3><div class="yp_">'+L.map(function(x){return '<button type="button" data-g="y'+x.k+'"><span>'+x.ad+'</span><b class="c'+x.d+'">'+SB[x.d-1]+'</b><small>'+(x.h>0?x.h+' km/sa':'')+'</small></button>'}).join('')+'</div>':''}).join('');
   $('#tr-s').textContent=z[1].Date.slice(11,16).replace(':','.');
-  gonder({is:'trafik',i:[z[2].TI,z[2].TI_Av,z[2].TI_An],d:[].concat.apply([],I.map(function(x){return [x.y,x.h]})),y:[].concat.apply([],Y.map(function(x){return [x.y,x.h]})),h:ham(m.S,D)})}).catch(function(){$('#tr-i').innerHTML=$('#tr-b').innerHTML='<p class="u-not">İlçe ve köprü bilgisi şu an alınamadı.</p>'})}
+  gonder(m,D,z[2]);}).catch(function(){$('#tr-i').innerHTML=$('#tr-b').innerHTML='<p class="u-not">İlçe ve köprü bilgisi şu an alınamadı.</p>'})}
 /* her yol parçası iki karakter: 3 bit durum + 8 bit hız */
 var CH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function ham(S,D){return S.map(function(s){var x=D[s]||{},n=((x.C||0)&7)*256+Math.max(0,Math.min(255,x.V||0));return CH[n>>6]+CH[n&63]}).join('')}
-function gonder(q){try{if(navigator.webdriver||!R)return;var an=Date.now();if(an-(+localStorage.getItem('trfG')||0)<84e4)return;localStorage.setItem('trfG',an);q.i=q.i.map(Math.round);fetch(R,{method:'POST',body:JSON.stringify(q)}).catch(function(){})}catch(e){}}
+function kayit(m,D,t){var s=function(L){return [].concat.apply([],L.map(function(x){return hesap(x.L,D)}))};return {is:'trafik',i:[t.TI,t.TI_Av,t.TI_An].map(Math.round),d:s(m.I),y:s(m.Y),h:ham(m.S,D)}}
+function yolla(q){return fetch(R,{method:'POST',body:JSON.stringify(q)}).then(function(r){return r.json()})}
+function gonder(m,D,t){try{if(navigator.webdriver||!R)return;var an=Date.now();if(an-(+localStorage.getItem('trfG')||0)<84e4)return;localStorage.setItem('trfG',an);yolla(kayit(m,D,t)).catch(function(){})}catch(e){}}
+/* başka sayfalarda: bu dilimin kaydı yoksa sessizce bir kez kaydet */
+if(!K){yolla({is:'trafik',sor:1}).then(function(c){if(!c.bos)return;return Promise.all([HR,al(B+'v4/SegmentData'),al(B+'v1/TrafficIndex_Sc1_Cont')]).then(function(z){var D={};z[1].Data.forEach(function(x){D[x.S]=x});return yolla(kayit(z[0],D,z[2]))})}).catch(function(){});return}
 function gecmis(kod){var E=$('#tr-p'),d=kod[0]==='d',n=+kod.slice(1),ad=d?son.m.I[n].ad:son.m.Y[n].ad;K.querySelectorAll('[data-g]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.g===kod)});
   $('#tr-pk').hidden=false;$('#tr-pa').textContent=(d?ad.toLocaleLowerCase('tr').replace(/^\S/,function(c){return c.toLocaleUpperCase('tr')}):ad)+': yoğun yolların payı';E.innerHTML='<p class="u-not">Yükleniyor</p>';$('#tr-pk').scrollIntoView({block:'nearest',behavior:'smooth'});
   (ars?Promise.resolve(ars):al(R+'?f=trafik')).then(function(j){ars=j;cizgi(E,j.map(function(r){return [dk(r[0]),+r[d?2:3].split(' ')[n*2]]}).filter(function(p){return p[1]>=0}),{ad:ad+' trafik geçmişi',ara:100,gun:j.length>200,bos:'Bu yerin geçmişi yeni birikmeye başladı. En az iki kayıt olunca grafik burada çıkacak.'})}).catch(function(){E.innerHTML='<p class="u-not">Geçmiş şu an alınamadı.</p>'})}

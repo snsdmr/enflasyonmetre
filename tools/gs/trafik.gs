@@ -6,6 +6,7 @@ function trafikDilim_(d) {
 }
 function trafikDizi_(x, n, ust) { return Array.isArray(x) && x.length === n && x.every(function (v) { return typeof v === 'number' && v >= -1 && v <= ust && v === Math.round(v); }); }
 function trafikYaz_(q) {
+  if (q.sor) return { bos: CacheService.getScriptCache().get('trf_' + trafikDilim_(new Date())) ? 0 : 1 };
   if (!trafikDizi_(q.i, 3, 100) || !trafikDizi_(q.d, 74, 200) || !trafikDizi_(q.y, 110, 200)) return { hata: 'istek' };
   var ham = String(q.h || ''); if (ham && !/^[0-9A-Za-z+\/]{3000,6000}$/.test(ham)) return { hata: 'istek' };
   var c = CacheService.getScriptCache(), dilim = trafikDilim_(new Date()), k = 'trf_' + dilim;

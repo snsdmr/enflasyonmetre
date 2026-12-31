@@ -30,4 +30,7 @@ $$('.tab [data-t]').forEach(a=>{const t=a.dataset.t;if(t=='hesap')a.onclick=e=>{
 const P=d.getElementById('asb'),dar=matchMedia('(max-width:860px)');if(P){let y=scrollY,f=false;const g=v=>P.classList.toggle('gz',dar.matches&&(v||f));addEventListener('scroll',()=>{const n=scrollY;if(Math.abs(n-y)>8){g(n>y&&n>80);y=n}},{passive:true});d.addEventListener('focusin',e=>{if(e.target.matches('main input,main select,main textarea')){f=true;g(true)}});d.addEventListener('focusout',()=>{f=false;g(false)});P.setAttribute('aria-label',"Pinti'ye sor")}
 /* son seçilen il */
 const IL=d.getElementById('il');if(IL){try{const v=localStorage.getItem('il');if(v&&[...IL.options].some(o=>o.value==v)){IL.value=v;IL.dispatchEvent(new Event('change'))}}catch(e){}IL.addEventListener('change',()=>{try{localStorage.setItem('il',IL.value)}catch(e){}})}
+/* trafik arşivi: bu dilimin kaydı yoksa masaüstünde bir kez tamamlanır; telefonda ve kotalı bağlantıda çalışmaz */
+const TR=(d.currentScript&&d.currentScript.dataset.t||'').split('|'),BG=navigator.connection||{};
+if(TR.length===3&&!d.getElementById('trf')&&!navigator.webdriver&&!dar.matches&&!BG.saveData&&BG.type!=='cellular')setTimeout(()=>{try{const n=Date.now();if(n-(+localStorage.getItem('trfG')||0)<84e4)return;localStorage.setItem('trfG',n)}catch(e){return}window.TRF={r:TR[0],h:TR[2]};const s=d.createElement('script');s.src=TR[1];d.head.append(s)},12000);
 isaretle();addEventListener('storage',()=>{isaretle();d.dispatchEvent(new Event('liste'))})})();
