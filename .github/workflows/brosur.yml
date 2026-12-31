@@ -1,4 +1,4 @@
-name: Brosur arsivi
+name: Brosur ve otobus
 on:
   schedule:
     - cron: '7 5 * * *'     # 08:07 Türkiye
@@ -19,15 +19,17 @@ jobs:
       - run: python3 tools/brosur_arsiv.py
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: python3 tools/otobus_topla.py
+        continue-on-error: true
       - name: Kaydet ve siteyi yenile
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "enflasyonmetre-bot"
           git config user.email "bot@enflasyonmetre.online"
-          git add veri/brosur.json assets/brosur
+          git add veri assets/brosur
           if ! git diff --cached --quiet; then
-            git commit -m "Brosur arsivi $(date -u +%F)"
+            git commit -m "Brosur ve otobus $(date -u +%F)"
             git pull --rebase -q && git push
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/dispatches" -f ref=main
           fi

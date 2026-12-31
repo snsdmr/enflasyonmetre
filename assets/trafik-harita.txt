@@ -1,0 +1,93 @@
+ARNAVUTKÖY:ju.1e+ jv.1e+ k2.1e+ oh.13+ oi.1e+ oj.1a+ ok.1g+ p5.1a+ p6.1h+ p7.1i+ p8.1i+ p9.1k+ pa.1e+ pb.1d+ pc.1a+ pd.1b+ pe.1b+ pf.1j+ pg.1f+ pk.1e+ pl.1f+ pm.1e+ pn.1f+ po.1f+ pp.1e+ pq.1f+ pr.1f+ ps.1k+ 114.1i+ 115.1j+ 116.1m+ 117.1l+ 118.1k+ 119.1f+ 11a.1a+ 11b.1c+ 11c.19+ 11d.1a+ 11e.1c+ 11f.1c+ 11g.1f+ 11h.1c+ 11i.18+ 11j.19+ 11k.y+ 1f2.1g+ 1f3.13+ 1f4.1l+ 1f5.1f+ 1f6.1f+ 5lc.s+ 5ld.18+ 5le.x+ 5lf.10+ 5lg.l+ 5mw.1g+ 5mx.1g+ 5my.1g+ 5mz.1g+ 5n0.1f+ 5n1.1g+ 5n2.1k+ 5n3.1i+ 5n4.11+ 5n5.11+ 5na.1x+ 5nb.12+ 5qr.1b+ 5qs.1a+ 5qt.1d+ 5qu.1g+ 5qv.1o+ 5qw.1e+ 5qx.1c+ 5qy.1a+ 5qz.1b+ 5r0.1h+ 5r1.1f+ 5r2.1b+ 5r3.1b+ 5r4.1e+ 5r5.18+
+ATAŞEHİR:8q.1e+ 8r.1e+ 8s.1e+ dj.q+ dk.m+ h7.1c+ h8.1d+ h9.1e+ ha.1j+ hb.14+ 53a.k 5tg.o+ 5th.n+ 5ti.k+
+AVCILAR:56.1d+ bd.1f+ be.1e+ bf.1e+ bg.1e+ bh.1e+ bi.1e+ bj.1d+ k9.1d+ ka.1e+ kb.1e+ kc.1e+ kd.1e+ ke.1e+
+BAĞCILAR:3c.1e+ 3d.1e+ 3e.1e+ 3f.1e+ ck.1f+ cl.1e+ dl.u+ dm.1e+ kk.1e+ kl.1e+ km.u+ 1c1.1d+ 1eu.1k+ 5t4.15
+BAHÇELİEVLER:3g.1e+ 3h.1e+ 3i.1e+ 3j.1e+
+BAKIRKÖY:35.11+ 37.1n+ 3k.1m+ 3l.1c+ 3m.1g+ 3n.1y+ bl.19+ bm.1l+ bo.1d+ bp.1e+ bq.1e+ br.1e+ bs.1e+ bt.18+ bu.u+ bv.1e+ bw.1e+ dy.y+ dz.18+ e0.k+ e1.j+ e2.u+ e3.u+ e4.k+ e5.r+ 1cx.p+ 1df.u+ 1dg.p+ 4hk.f 5rk.l+ 5rl.v+ 5rm.q+ 5rn.u+
+BAŞAKŞEHİR:3b.q+ ol.1f+ om.1d+ on.1b+ oo.1a+ op.1g+ 1et.15+ 1ev.1l+ 1ew.1g+ 1ex.1b+ 1ey.1g+ 1ez.1e+ 1f0.1b+ 1f1.1f+ 1kg.1e+ 1kh.1m+
+BAYRAMPAŞA:3p.1d+ 3q.1e+ 3r.1e+ dq.1e+ dr.1c+ ds.1f+ dt.17+
+BEŞİKTAŞ:1m.z+ 1n.1t+ 1q.c+ 1s.t+ 1t.j+ 22.1e+ 24.10+ c9.q+ ca.1a+ cb.1f+ d0.1g+ d1.1e+ d2.1e+ fc.y+ fd.1e+ 1cm.p+ 1cs.14+ 1dd.q+ 1de.v+ 1ms.a 2ql.e 2qm.h 2sz.r 2t1.k 69t.k 69u.g 6b7.b 6b8.3 6b9.4 6ba.3
+BEYKOZ:1f.y+ 1g.u+ 1h.1i+ 1i.1e+ 1j.1e+ 1k.1e+ 1l.19+ d7.p+ d8.o+ d9.p+ da.p+ db.p+ 1ck.u+ 1cl.p+ 1g7.1f+ 1g8.18+ 1g9.17+ 1ga.14+ 1gb.1c+ 1gc.1a+ 1gd.15+ 1ge.1c+ 1gf.1e+ 1gg.14+ 1gh.19+ 1gi.1e+ 1gj.1c+ 1gk.1f+ 1gl.1e+ 1gm.1k+ 1gn.1c+ 1go.1e+ 1gp.1l+ 1h5.2d+ 1h7.1d+ 1h8.1d+ 1ha.1d+ 1hb.1j+ 1ia.1r+ 1ib.1b+ 1ic.1f+ 1id.1e+ 1ie.19+ 1if.1e+ 1ig.1k+ 1ih.1h+ 1ii.1d+ 1ij.18+ 1ik.1h+ 1il.1c+ 5t5.p+ 5t6.p+ 5t7.u+ 5t8.p+ 5t9.p+ 5ta.p+
+BEYLİKDÜZÜ:b7.1e+ b8.1e+ bb.1h+ bc.1d+
+BEYOĞLU:c3.n+ fe.19+ ff.l+ 1co.t+ 1cr.v+
+BÜYÜKÇEKMECE:4m.w+ 4n.1e+ 4o.1e+ 4p.1e+ 4q.1e+ 4r.1d+ 4s.1e+ 4t.1b+ 4u.1h+ 4v.1a+ am.1e+ an.1e+ ao.1d+ ap.1d+ aq.1e+ ar.1e+ as.1d+ at.1f+ au.1d+ av.1e+ aw.1e+ ax.1e+ ay.1e+ az.1e+ b0.1e+ b1.1e+ b2.1d+ b3.n+ b5.17+ b6.1e+ je.1f+ jf.1e+ jg.1e+ jh.1e+ ji.1e+ jj.1e+ jk.1e+ jl.1e+ jm.1e+ jn.1e+ jo.1e+ jp.1e+ jq.1e+ jr.1e+ js.1e+ jt.1e+ jw.1e+ jx.1e+ jy.1e+ jz.1e+ k0.1e+ k1.1e+ 5wc.p 5wd.q 5we.1l 5wf.1k 67g.1c 67j.h
+ÇATALCA:4g.1d+ 4h.1e+ 4i.1d+ 4j.1b+ 4k.z+ 4l.1e+ ot.1g+ ou.1e+ ov.1b+ ow.1c+ ox.1b+ oy.1b+ oz.1a+ p0.1a+ p1.1b+ p2.1h+ p3.1j+ p4.1a+ q3.1d+ q4.19+ q5.1b+ q6.1g+ q7.1h+ q8.1h+ q9.1g+ qa.1e+ qb.1f+ qc.1a+ qd.1h+ 5qe.1g+ 5qf.1c+ 5qg.1a+ 5qh.1i+ 5qi.1f+ 5qj.1f+ 5qk.1b+ 5ql.1b+ 5qm.1e+ 5qn.1j+ 5qo.1a+ 5qp.1i+ 5qq.1f+ 5ru.1b+ 5rv.1f+ 5rw.1f+ 5rx.1g+ 5ry.1g+ 5rz.1h+ 5s0.1f+ 5s1.1e+ 5s2.1f+ 5s3.1h+ 5s4.1f+ 5s5.1f+ 5s6.1n+ 5sf.k+ 5sk.q
+ÇEKMEKÖY:79.1e+ 7b.1e+ 7c.1e+ 7d.1e+ 7e.1e+ 7f.1e+ h0.1e+ 128.1h+ 129.1m+ 12a.1g+ 12b.1h+ 12c.1c+ 12d.1c+ 12e.1b+ 12f.1b+ 12g.18+ 12h.1f+ 12i.1b+ 12j.1i+ 1gq.1l+ 1gr.1k+ 1gs.1j+ 1gt.1l+ 1gu.1i+ 1gv.1l+ 1gw.1m+ 1gx.1m+ 1gy.1j+ 1h9.1e+ 1hc.1f+ 1hd.1e+ 1he.1i+ 1hf.18+ 1hg.1d+ 1hh.19+ 1hi.1e+ 1i2.w 1i3.11 1i4.13+ 1i5.15 1i6.10 1i7.16 1i8.12 1i9.v 1ir.1f+ 1is.1i+ 1it.1i+ 5l6.1l+ 5l7.1c+ 5o7.1c+ 5o8.1a+ 5o9.19+ 5oa.19+ 5ob.18+ 5oc.1e+
+ESENLER:2c.u+ 2d.1f+ 3o.w+ cm.1c+ cn.1g+ dn.1d+ do.1e+ dp.1e+ o7.1l+ o8.1l+ 1bx.1j+ 1by.1f+ 1bz.1f+ 1c0.1g+ 3dh.u+ 3dl.g 3dn.k
+ESENYURT:4w.1j+ 4x.1f+ 4y.1d+ 4z.1e+ 50.1e+ 51.1e+ 52.1d+ 53.1d+ 55.1i+ 57.1e+ 58.1e+ 59.1e+ 5a.1e+ b9.1e+ ba.1b+ k3.1e+ k4.1e+ k5.1e+ k6.1e+ k7.1e+ k8.1e+
+EYÜPSULTAN:60.1d+ 6y.1m+ 6z.1m+ 70.1m+ 71.1m+ 72.1m+ 73.1m+ 74.1m+ 75.1m+ 76.1m+ 77.1k+ c0.1h+ c1.1g+ ct.1e+ cu.1f+ cv.1e+ em.1e+ en.1d+ eo.1f+ ep.1f+ eq.r+ ph.1e+ pi.1l+ pj.1f+ pv.1b+ pw.1k+ px.1m+ py.1d+ pz.1d+ q0.1g+ q1.1n+ q2.1j+ v6.1l+ v7.14 1dx.a 1f7.1h+ 1f8.1c+ 1f9.1f+ 1fa.18+ 1fb.1a+ 1fc.1e+ 1fd.15+ 1fe.15+ 1ff.1d+ 1fg.1d+ 1fh.1f+ 1fi.1d+ 1fj.1e+ 1fk.1d+ 1fl.1d+ 1fm.1d+ 1fn.1i+ 1fo.19+ 1fp.1e+ 1k3.x 1k4.10 1k7.1t 32w.1a 332.1e+ 3gs.8 3gt.7 5mt.1h+ 5mu.1h+ 5mv.1f+ 5o5.j
+FATİH:2a.n+ 2b.13+ du.w+ dv.u+ dw.b e9.m+ ea.z+ ee.s+ ef.1f+ eg.1a+ eh.x+ ei.m+ ej.10+ ek.1c+ el.1g+ 1cp.u+ 1cq.v+ 1ct.t+ 1cw.u+ 1cy.t+ 1d1.s+ 1lr.p 1ls.o 1lt.u 1lu.u 1lw.17 1lx.18 1ly.15 1lz.16 1m0.11 1m1.12 1m2.q 1m3.q 1m8.1e+ 1t3.14 633.6
+GAZİOSMANPAŞA:co.1e+ cp.1d+ cq.1e+ cr.1l+
+KADIKÖY:3.1k+ 4.1b 5.1g 6.1e 7.1f 8.1e 9.1u a.1b b.1f c.1d d.1d e.1d f.u 8k.1e+ 8l.1e+ 8m.1d+ 8n.1e+ 8o.1e+ 8p.1d+ ci.18+ cj.16+ 1es.z 2bk.l 2dq.a
+KAĞITHANE:5z.1f+ 61.1g+ 62.1e+ 63.t+ 87.14 c4.1t+ cw.1d+ cx.1e+ 131.1s 1ci.1f+ 32x.14
+KARTAL:x.1e+ y.1e+ z.1e+ 10.1d+ 11.1e+ 12.p+ 90.1e+ 91.1e+ 92.1e+ 93.1e+ 94.1e+ 95.1e+ gb.1e+ gc.1f+ gd.1f+ ge.1f+ gf.1f+ gg.1f+ gh.1f+
+KÜÇÜKÇEKMECE:36.1d+ bk.1d+ bn.1d+ kf.1e+ kg.1e+ kh.1d+ ki.z+ kj.z+ 4hl.f
+MALTEPE:8t.1e+ 8u.1e+ 8v.1e+ 8w.1e+ 8x.1e+ 8y.1e+ 8z.1e+ g4.y+ g5.1e+ g6.1f+ g7.1e+ g8.1f+ g9.1h+ ga.1e+ ms.17+ mt.18+ mu.o+ mv.1a+ mx.19+ my.18+ 69q.j 69r.i
+PENDİK:g.18+ h.1j+ i.1j+ j.1j+ l.1i+ m.1m+ n.1g+ o.1j+ p.1e+ 7j.1e+ 96.1e+ 97.1e+ 98.1e+ 99.1e+ 9a.1e+ 9b.1e+ gi.1e+ gj.1f+ gk.1f+ gl.1f+ gm.1f+ gn.o+ hp.1e+ hq.1e+ hr.1e+ 5ko.1h+ 5kp.1g+ 5kq.1f+ 5kr.1k+ 5ks.1x+ 5kt.1x+ 5ku.1e+ 5kv.v 5kw.1l 5kx.1t+ 5ky.25+ 5kz.p 5l1.i 5l2.1f 5l3.16 5l4.v 5l5.1b 5ok.1g+ 5ol.1e+ 5om.1f+ 5on.1e+
+SANCAKTEPE:t.14+ u.1e+ v.1e+ w.1e+ 7g.1f+ 7h.1h+ hf.1e+ hg.1e+ hh.1e+ hi.1e+ 127.1h+ 12p.1d+ 1gz.1k+ 1h0.1l+ 1h1.1i+ 1hu.12+ 1hv.1k+ 1hy.1k 1hz.o 539.k 53b.r 5kn.1j+ 602.o 603.k+
+SARIYER:d3.1d+ d4.1t+ 1fq.1d+ 1fr.1c+ 1fs.1f+ 1ft.1f+ 1fu.1e+ 1fv.1d+ 1fw.1f+ 1fx.1d+ 1fy.1i+ 1fz.18+ 1g0.18+ 1g1.1j+ 1g2.1i+ 1g3.1e+ 1g4.16+ 1g5.1a+
+SİLİVRİ:3x.1j+ 3y.1e+ 3z.1e+ 40.1e+ 41.1e+ 42.1d+ 43.1e+ 44.10+ 49.1f+ 4a.1l+ 9o.1d+ 9p.1e+ 9q.1e+ 9r.1e+ 9s.1e+ 9t.1e+ 9u.1e+ 9v.1f+ 9w.1c+ 9x.d+ 9y.1e+ 9z.1e+ a0.1e+ a1.1e+ a2.1e+ a3.1e+ a4.1e+ a5.1e+ a6.1e+ a7.1e+ a8.1e+ a9.1e+ aa.1e+ ab.1e+ ac.1e+ ad.1e+ ae.1e+ af.1e+ ag.1e+ ah.1e+ ai.17+ aj.1o+ ak.1e+ al.1e+ b4.11 ic.1e+ id.1e+ ie.1e+ if.1e+ ig.1e+ ih.1e+ ii.1e+ ij.1e+ ik.1e+ il.1e+ im.1e+ in.1e+ io.1e+ ip.1e+ iq.1e+ ir.1e+ is.1e+ it.1e+ iu.1e+ iv.1e+ iw.1e+ ix.1d+ iy.1e+ iz.1e+ j0.1e+ j1.1e+ j2.1e+ j3.1e+ j4.1e+ j5.1e+ j6.1e+ j7.1e+ j8.1e+ j9.1e+ ja.1e+ jb.1e+ jc.1e+ jd.1d+ 5pw.1d+ 5px.19+ 5py.19+ 5pz.1f+ 5q0.1i+ 5q1.1d+ 5q2.1c+ 5q3.1e+ 5q4.1d+ 5q5.1c+ 5q6.1a+ 5q7.1g+ 5q8.1b+ 5q9.1g+ 5qa.1c+ 5qb.1f+ 5qc.1c+ 5qd.1b+
+SULTANBEYLİ:hj.1e+ hk.1e+ hl.1e+ hm.1e+ hn.1e+ ho.1e+ 5l0.1h
+SULTANGAZİ:oq.1d+ or.1h+ os.1k+
+ŞİLE:11n.1m+ 11o.1o+ 11p.1m+ 11q.1b+ 11r.1f+ 11s.1d+ 11t.1e+ 11u.1b+ 11v.1c+ 11w.1b+ 11x.1b+ 11y.1c+ 11z.1m+ 120.1l+ 121.1j+ 122.1d+ 123.1d+ 124.1d+ 125.1b+ 126.1i+ 12k.1d+ 12l.1f+ 12m.1e+ 12n.1k+ 12o.1m+ 5od.1f+ 5oe.1e+ 5of.1g+ 5og.1g+ 5oh.10 5oi.10 5oj.1r
+ŞİŞLİ:1r.15+ 21.k+ 23.o+ c5.15+ c8.k+ cy.1e+ cz.1c+ 1ch.q+ 1cj.q+ 5sw.q+ 5sx.k+ 5t0.p+
+TUZLA:k.1k+ 7k.1e+ 7l.1u+ 9c.1e+ 9d.1e+ 9e.1e+ 9f.1e+ 9g.1e+ 9h.1e+ 9i.1d+ hs.1e+ ht.1e+ hu.1e+ hv.1e+ hw.1e+ hx.1e+ hy.1e+ hz.1e+ 5oo.1g+ 5op.1e+ 5oq.1h+ 5or.1f+ 5os.1g+ 5ot.1i+
+ÜMRANİYE:7a.1e+ dc.p+ dd.p+ de.p+ df.p+ dg.p+ dh.p+ di.p+ gs.1d+ gt.1e+ gu.1d+ gv.1e+ gw.1e+ gx.1e+ gy.1e+ gz.1d+ h1.14+ h4.1d+ h5.1e+ h6.1g+ 1do.p+ 1h6.1d+ 1iu.1l 1iv.14 1iw.1f 5tb.p+ 5tc.p+ 5td.p+ 5te.p+ 5tf.o+
+ÜSKÜDAR:7q.1p 7r.18 8i.14+ 8j.1e+ cd.1f+ ce.14+ cf.v+ cg.k+ ch.u+ fy.p+ fz.1e+ g0.1e+ g1.1d+ g2.1f+ g3.q+ go.1e+ gp.1d+ gq.1f+ gr.1e+ h2.1f+ 1bb.v+ 1c8.w+ 1eq.o 1er.t 1mb.18+ 292.y 293.11 2fa.v 52l.a 5st.t+
+ZEYTİNBURNU:bx.1d+ by.1e+ bz.1w+ e6.1c+ e7.1e+ e8.15+ 1cn.p+
+#
+15 Temmuz Şehitler Köprüsü;k;cb>1f 823<1f cc>1f 824<1f
+Fatih Sultan Mehmet Köprüsü;k;d3>1d 82v<1d d4>1t 82w<1t
+Yavuz Sultan Selim Köprüsü;k;1g4>16 95w<15 1g5>1a 95x<1a 1g6>15 95y<15
+Avrasya Tüneli;t;1mb>18 9c3<18
+Haliç Köprüsü;k;c1>1g 81t<1g c2>z 81u<10 em<1e
+Galata Köprüsü;k;5d<x 7v5>v
+Göztepe Köprüsü;k;8n>1e 7yf<1e 8o>1e 7yg<1e
+Kozyatağı Köprüsü;k;8p>1d 7yh<1f 8q>1e 7yi<1d 5ti<k dja>k
+Acıbadem Köprüsü;k;8k>1e 7yc<1e 8l>1e 7yd<1e
+Kavacık Köprüsü;k;1l<19 7rd>18 d7>p 82z<q 1cl>p 92d<p 5t6>p diy<q
+Kartal Köprüsü;k;12<p 7qu>q 93>1e 7yv<1e
+Soğanlık Köprüsü;k;91>1e 7yt<1e
+Cevizli Köprüsü;k;8z>1e 7yr<1e
+Esenyol Köprüsü;k;8x>1e 7yp<1e 8y>1e 7yq<1e
+İMES Köprüsü;k;h9>1e 871<1d ha>1j 872<1j
+Ataşehir Köprüsü;k;di<p 83a>p 5tg<o dj8>q
+Çobançeşme Köprüsü;k;3j<1e 7tb>1e bp>1e 81h<1e bq>1e 81i<1d
+Molla Gürani Viyadüğü;v;d8>o 830<o d9>p 831<p
+Hikmet Çeri Viyadüğü;v;px<1m 8fp>1m 1fa>18 952<19 1fb>1a 953<19
+Kamuran Gürakan ve Selahattin Taftalı viyadükleri;v;5qg>1a dg8<19
+Piyalepaşa - Kağıthane Tüneli;t;62>1e 7vu<1f 63>t 7vv<r c4>1t 81w<1f c5>15 81x<15
+Hasdal Tüneli;t;cu>1f 82m<1d cv>1e 82n<1e 32w>1a 32x<14
+Çamlıca - Libadiye Tüneli;t;gq>1f 86i<19 gr>1e 86j<1e
+Sabiha Gökçen Tüneli;t;j>1j 7qb<1j k<1k 7qc>1l
+Altunizade Köprülü Kavşağı;j;ce>14 826<14 go>1e 86g<1c 1c8>w 920<v 52l<a
+Uzunçayır Kavşağı;j;8m>1d 7ye<1e ch<u 829>v ci<18 82a>18 1bb>v 913<w 1eq<o 1er<t 1es>z 2bk>l 2fa>v 5st<t dil>t
+Çamlıca Kavşağı;j;7q>1p 7r<18 cg>k 828<l 1bb>v 913<w
+Libadiye Kavşağı;j;gq>1f 86i<19
+Kozyatağı Kavşağı;j;8p>1d 7yh<1f 8q>1e 7yi<1d dj<q 83b>p dk<m 83c>k 5th<n dj9>p 5ti<k dja>k
+Samandıra Kavşağı;j;t>14 7ql<13 he>z 876<z hf>1e 877<1e 539>k 53a>k 53b<r 5sz>u dir<u 602<o 603>k dpv<l
+Kurtköy Kavşağı;j;g<18 7q8>18 hq>1e 87i<1e hr>1e 87j<1e 209<1d 20a<1a
+Çağlayan Kavşağı;j;1ci>1f 92a<1f
+Mecidiyeköy Kavşağı;j;c8>k 820<k 5sx>k dip<l
+Okmeydanı Kavşağı;j;63>t 7vv<r c3>n 81v<z c4>1t 81w<1f
+Halıcıoğlu Kavşağı;j;c2>z 81u<10 1cr>v 92j<w
+Edirnekapı Kavşağı;j;c0>1h 81s<1i c1>1g 81t<1g
+Topkapı Kavşağı;j;bz>1w 81r<1v
+Vatan Caddesi Kavşağı;j;bz>1w 81r<1v c0>1h 81s<1i ds>1f 83k<1e dt>17 83l<18
+Hasdal Kavşağı;j;5z<1f 7vr>1e 86<13 87>14 cv>1e 82n<1e cw>1d 82o<1e 131>1s 132<1d
+Metris Kavşağı;j;2d>1f 7s5<1e cn>1g 82f<1f co>1e 82g<1e
+Sağmalcılar Kavşağı;j;dr>1c 83j<1d ds>1f 83k<1e
+Mahmutbey Batı Kavşağı;j;3b<q 7t3>q 3c<1e 7t4>1e kj>z 8ab<z kk>1e 8ac<1e 1et>15 94l<14
+Mahmutbey Doğu Kavşağı;j;ck>1f 82c<1e d5<v dl>u 83d<u kk>1e 8ac<1e kl>1e 8ad<1e km>u 8ae<u 1c1>1d 91t<1e 5t4>15
+Çobançeşme Kavşağı;j;3i>1e 7ta<1e 3j<1e 7tb>1e 3k>1m 7tc<1h bp>1e 81h<1e bq>1e 81i<1d
+Sefaköy Kavşağı;j;3g>1e 7t8<1e 3h>1e 7t9<1e 3i>1e 7ta<1e bn>1d 81f<1e bo>1d 81g<1e bp>1e 81h<1e
+Avcılar Kavşağı;j;k7>1e 89z<1e k8>1e 8a0<1e k9>1d 8a1<1e
+Haramidere Kavşağı;j;5a<1e 7v2>1e ba>1b 812<1e bb>1h 813<1e bc>1d 814<1e
+Bahçeşehir Kavşağı;j;55>1i 7ux<1l 56<1d 7uy>1e
+Hadımköy Kavşağı;j;4w<1j 7uo>1h k1>1e 89t<1f k2>1e 89u<1e k3>1e 89v<1e
+Balmumcu Kavşağı;j;ca>1a 822<1a 2ql>e 2qm<h
+Levent Kavşağı;j;1m>z 7re<z 23>o 7rv<o 2sz>r 2t1<k 5t0>p dis<p
+Seyrantepe Kavşağı;j;cy>1e 82q<1f cz>1c 82r<1d
+Ümraniye Kavşağı;j;dd<p 835>p de<p 836>p df>p 837<p gu>1d 86m<1d gv>1e 86n<1e 5tb<p dj3>p 5tc<p dj4>p
+Kavacık Kavşağı;j;1l<19 7rd>18 d7>p 82z<q 1cl>p 92d<p 5t6>p diy<q 5t7>u diz<u
+Barbaros Kavşağı;j;92e<q 1cs<14 92k>15 dip<l
