@@ -54,7 +54,7 @@ function simdi(){al(B+'v1/TrafficIndex_Sc1_Cont').then(function(j){var v=j.TI,t=
   $('#tr-n').textContent='%'+v;$('#tr-n').style.color=renk(v);$('#tr-d').textContent=ad(v);$('#tr-av').textContent='%'+j.TI_Av;$('#tr-an').textContent='%'+j.TI_An;var f=v-o;
   $('#tr-o').textContent=G[w]+' '+iki(t.getUTCHours())+'.00 için olağan %'+o+'. '+(Math.abs(f)<5?'Şu an olağan düzeyde.':'Şu an '+Math.abs(f)+' puan '+(f>0?'daha yoğun.':'daha sakin.'))}).catch(function(){$('#tr-o').textContent='Canlı değer şu an alınamadı.'})}
 K.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.a)genel(b.dataset.a);else if(b.dataset.g&&son)gecmis(b.dataset.g)});
-simdi();genel('g');yerel();var KY=/[?&]kayit/.test(location.search);   /* ?kayit: sekme arkada da olsa düzenli kaydeder */
+simdi();genel('g');yerel();var KY=/kayit/.test(location.search+location.hash);   /* #kayit: sekme arkada da olsa düzenli kaydeder */
 setInterval(function(){if(KY||!document.hidden){simdi();yerel()}},9e5);
 var bk;addEventListener('resize',function(){clearTimeout(bk);bk=setTimeout(function(){var a=K.querySelector('[data-a][aria-pressed=true]');if(a)genel(a.dataset.a)},250)});
 })();
