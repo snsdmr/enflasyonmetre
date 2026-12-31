@@ -1,17 +1,144 @@
 {
-"d": "2026-12-31",
+"k": {
+"Şok": "2026-12-31",
+"Hakmar Express": "2026-12-31",
+"Watsons": "2026-12-31"
+},
 "b": [
-[
-"Şok",
-"Haftanın Fırsatları",
-"30 Aralık - 5 Ocak",
-"https://kurumsal.sokmarket.com.tr/uploads/pdf/my9rurwh-30aralik-5ocak.pdf"
-],
-[
-"Şok",
-"Hoşgeldin 2025 Geçen Senenin Aralık Fiyatları",
-"1 - 31 Aralık 2026",
+{
+"id": "sok-2026-12-31-45caaf",
+"m": "Şok",
+"ad": "Hoşgeldin 2025 Geçen Senenin Aralık Fiyatları",
+"t": "1 - 31 Aralık 2026",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 4,
+"mb": 17.6,
+"h": "45caaf756f457710",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-sok-2026-12-31-45caaf/sok-2026-12-31-45caaf.pdf",
+"u": [
 "https://kurumsal.sokmarket.com.tr/uploads/pdf/mxft5730-gecenseneninaralikfiyatlari.pdf"
 ]
+},
+{
+"id": "sok-2026-12-31-4c2fa0",
+"m": "Şok",
+"ad": "Haftanın Fırsatları",
+"t": "30 Aralık - 5 Ocak",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 11,
+"mb": 18.3,
+"h": "4c2fa07d96d58fed",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-sok-2026-12-31-4c2fa0/sok-2026-12-31-4c2fa0.pdf",
+"u": [
+"https://kurumsal.sokmarket.com.tr/uploads/pdf/my9rurwh-30aralik-5ocak.pdf"
+]
+},
+{
+"id": "hakmar-2026-12-31-05a005",
+"m": "Hakmar Express",
+"ad": "Salı Aktüel Ürünler",
+"t": "22 Aralık 2026-4 Ocak 2027",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 2,
+"mb": 0.7,
+"h": "05a0051a1e0eedaa",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-hakmar-2026-12-31-05a005/hakmar-2026-12-31-05a005.pdf",
+"u": [
+"https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/99655146-62b2-4ec0-a548-421149446bbe.pdf"
+]
+},
+{
+"id": "hakmar-2026-12-31-0ad00d",
+"m": "Hakmar Express",
+"ad": "Salı Aktüel Ürünler",
+"t": "29 Aralık 2026-11 Ocak 2027",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 3,
+"mb": 4.6,
+"h": "0ad00d948c9afaf5",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-hakmar-2026-12-31-0ad00d/hakmar-2026-12-31-0ad00d.pdf",
+"u": [
+"https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/84253b74-4684-45fa-be7f-c26f2ef9cf06.pdf"
+]
+},
+{
+"id": "hakmar-2026-12-31-7885e4",
+"m": "Hakmar Express",
+"ad": "Perşembe Aktüel Ürünler",
+"t": "17 Aralık 2026",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 2,
+"mb": 1.0,
+"h": "7885e489dd3d9e9f",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-hakmar-2026-12-31-7885e4/hakmar-2026-12-31-7885e4.pdf",
+"u": [
+"https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/0baddbfc-e322-433e-b00d-df948e797597.pdf"
+]
+},
+{
+"id": "hakmar-2026-12-31-98d79d",
+"m": "Hakmar Express",
+"ad": "Perşembe Aktüel Ürünler",
+"t": "31 Aralık 2026",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 2,
+"mb": 0.7,
+"h": "98d79d502538edde",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-hakmar-2026-12-31-98d79d/hakmar-2026-12-31-98d79d.pdf",
+"u": [
+"https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/481811fb-5bc9-44d8-a4dc-e21ebb1dbd1d.pdf"
+]
+},
+{
+"id": "hakmar-2026-12-31-d886ee",
+"m": "Hakmar Express",
+"ad": "Perşembe Aktüel Ürünler",
+"t": "7 Ocak 2027",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 2,
+"mb": 0.8,
+"h": "d886ee2fe7dedb7a",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-hakmar-2026-12-31-d886ee/hakmar-2026-12-31-d886ee.pdf",
+"u": [
+"https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/9a45bd70-1261-4a61-b016-815c1700aa1d.pdf"
+]
+},
+{
+"id": "hakmar-2026-12-31-f9eea8",
+"m": "Hakmar Express",
+"ad": "Haftanın Fırsatları",
+"t": "29 Aralık 2026-4 Ocak 2027",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 1,
+"mb": 0.6,
+"h": "f9eea8844d553d0b",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-hakmar-2026-12-31-f9eea8/hakmar-2026-12-31-f9eea8.pdf",
+"u": [
+"https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/2e148ee9-06ee-4945-878d-cbd400c5c829.pdf"
+]
+},
+{
+"id": "watsons-2026-12-31-d3f4f2",
+"m": "Watsons",
+"ad": "Aralık Katalog 2026",
+"t": "",
+"ilk": "2026-12-31",
+"son": "2026-12-31",
+"s": 45,
+"mb": 30.2,
+"h": "d3f4f2b6a88a7dc9",
+"pdf": "https://github.com/snsdmr/enflasyonmetre/releases/download/brosur-watsons-2026-12-31-d3f4f2/watsons-2026-12-31-d3f4f2.pdf",
+"u": [
+"https://view.publitas.com/223/3578667/pdfs/fd6a438a-8d31-487f-b2bf-dfde2f984530.pdf"
+]
+}
 ]
 }
