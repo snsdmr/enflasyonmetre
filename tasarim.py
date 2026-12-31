@@ -47,7 +47,7 @@ def nav(path):
     ak = next((v for k, v in kok.items() if path.startswith(k)), path)
     on = lambda u: u == ak if u == "/" else ak.startswith(u)
     return '<header><div><a class="logo" href="/">' + LOGO + 'Enflasyonmetre</a><nav aria-label="Bölümler">' + "".join(f'<a href="{u}"{" aria-current=page" if on(u) else ""}>{t}</a>' for t, u in NAV) + "</nav>" + HESAP + "</div></header>" + '<nav class="tab" aria-label="Alt menü">' + "".join(f'<a href="{u}" data-t="{k}"{" aria-current=page" if u[0] == "/" and on(u) else ""}>{_ti(d)}{x}</a>' for x, u, k, d in TAB) + f'</nav><script defer src="/assets/site.js?v={_sv}"></script>'
-FONT = '<link rel="preload" href="/assets/yazi/inter-latin.woff2" as="font" type="font/woff2" crossorigin>'
+FONT = '<link rel="preload" href="/assets/yazi/serif-latin.woff2" as="font" type="font/woff2" crossorigin>'
 def ust(path, grup=None):
     """Sayfa başlığının rengi ve çizimi."""
     if grup: return "#1cc5c0", PIC[GRUP_PIC.get(grup, "gida")]
