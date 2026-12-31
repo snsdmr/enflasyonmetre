@@ -18,16 +18,19 @@ function cizgi(E,P,o){if(P.length<2){E.innerHTML='<p class="u-not">'+(o.bos||'Ve
   var s='<svg viewBox="0 0 '+W+' '+Y+'" width="'+W+'" height="'+Y+'" role="img" aria-label="'+o.ad+'">';
   for(var i=0;i<=4;i++){var v=ust*i/4;s+='<path d="M'+sl+' '+y(v)+'H'+(W-sg)+'" stroke="#e4e4e7"/><text x="'+(sl-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+Math.round(v)+'</text>'}
   var n=W<600?4:8;for(i=0;i<=n;i++){var m=a+(b-a)*i/n;s+='<text x="'+x(m)+'" y="'+(Y-6)+'" text-anchor="'+(i?i===n?'end':'middle':'start')+'">'+(o.gun?tgun(m):tsaat(m))+'</text>'}
-  if(o.ol)s+='<path d="'+yol(o.ol,200)+'" fill="none" stroke="#8a8b92" stroke-width="2" stroke-dasharray="5 5"/>';
+  if(o.ol)s+='<path d="'+yol(o.ol,o.gunluk?4320:200)+'" fill="none" stroke="#8a8b92" stroke-width="2" stroke-dasharray="5 5"/>';
   s+='<path d="'+yol(P)+'" fill="none" stroke="#dc0005" stroke-width="2.4" stroke-linejoin="round"/><g class="im_" style="display:none"><path stroke="#1d1d1f" stroke-width="1"/><circle r="4.5" fill="#dc0005" stroke="#fff" stroke-width="2"/></g></svg><p class="tr_ip" aria-live="off"></p>';
-  E.innerHTML=s;var S=E.querySelector('svg'),g=E.querySelector('.im_'),ip=E.querySelector('.tr_ip'),yz=function(p){ip.textContent=tgun(p[0])+(o.gunluk?'':' '+tsaat(p[0]))+': %'+p[1]};yz(P[P.length-1]);
+  E.innerHTML=s;var S=E.querySelector('svg'),g=E.querySelector('.im_'),ip=E.querySelector('.tr_ip'),yz=function(p){ip.textContent=tgun(p[0])+(o.gunluk?': en yoğun saat %'+p[1]+', gün ortalaması %'+p[3]:' '+tsaat(p[0])+': %'+p[1])};yz(P[P.length-1]);
   S.onpointermove=S.onpointerdown=function(e){var r=S.getBoundingClientRect(),m=a+((e.clientX-r.left)/r.width*W-sl)/(W-sl-sg)*(b-a),p=P.reduce(function(q,c){return Math.abs(c[0]-m)<Math.abs(q[0]-m)?c:q});g.style.display='';g.firstChild.setAttribute('d','M'+x(p[0])+' '+us+'V'+(Y-al));g.lastChild.setAttribute('cx',x(p[0]));g.lastChild.setAttribute('cy',y(p[1]));yz(p)};
   S.onpointerleave=function(){g.style.display='none';yz(P[P.length-1])}}
 function dizi(j){return j.map(function(x){return [dk(x.TrafficIndexDate),x.TrafficIndex,x.TrafficIndexDate]}).sort(function(a,b){return a[0]-b[0]})}
-function genel(t){K.querySelectorAll('[data-a]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.a===t)});var E=$('#tr-g'),u={g:'1/5M',h:'7/H',a:'28/H',y:'365/D'}[t];
-  (H[t]?Promise.resolve(H[t]):al(B+'v1/TrafficIndexHistory/'+u).then(dizi)).then(function(P){if(t==='y'&&!H[t])P=P.slice(1,-1);H[t]=P;
-    var ol=t==='g'||t==='h'?P.filter(function(p,i){return t==='h'||i%6===0||i===P.length-1}).map(function(p){var s=+p[2].slice(11,13),d=p[2].slice(14,16)/60,w=gun(p[2]),n=s===23?TIP[(w+1)%7][0]:TIP[w][s+1];return [p[0],TIP[w][s]*(1-d)+n*d]}):null;
-    cizgi(E,P,{ad:'İstanbul trafik yoğunluğu',ol:ol,gun:t!=='g',gunluk:t==='y',ara:t==='y'?4320:t==='g'?30:180});$('#tr-ol').hidden=!ol}).catch(function(){E.innerHTML='<p class="u-not">İBB verisi şu an alınamadı. Servis yalnızca Türkiye\'den açılıyor; VPN açıksa kapatıp dene.</p>'})}
+/* saatlik kayıttan gün gün: en yoğun saat ve 24 saatin ortalaması; eksik günler (20 saatten az) çizilmez */
+function gunler(P){var G={},S=[];P.forEach(function(p){var g=p[2].slice(0,10);if(!G[g]){G[g]=[];S.push(g)}G[g].push(p[1])});return S.filter(function(g){return G[g].length>=20}).map(function(g){var L=G[g];return [dk(g+'T12:00'),Math.max.apply(0,L),g,Math.round(L.reduce(function(a,b){return a+b})/L.length)]})}
+var YAZI={g:'Kırmızı çizgi gerçekleşen, kesik gri çizgi o gün ve saat için olağan yoğunluk.',a:'Saat saat yoğunluk. Tepeler akşam zirveleri, dipler gece.',y:'Kırmızı çizgi her günün en yoğun saati, kesik gri çizgi o günün 24 saatlik ortalaması. Gece boş geçtiği için ortalama hep daha düşüktür.'};YAZI.h=YAZI.g;
+function genel(t){K.querySelectorAll('[data-a]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.a===t)});var E=$('#tr-g'),u={g:'1/5M',h:'7/H',a:'28/H',y:'365/H'}[t];
+  (H[t]?Promise.resolve(H[t]):al(B+'v1/TrafficIndexHistory/'+u).then(dizi)).then(function(P){if(t==='y'&&!H[t])P=gunler(P);H[t]=P;
+    var ol=t==='g'||t==='h'?P.filter(function(p,i){return t==='h'||i%6===0||i===P.length-1}).map(function(p){var s=+p[2].slice(11,13),d=p[2].slice(14,16)/60,w=gun(p[2]),n=s===23?TIP[(w+1)%7][0]:TIP[w][s+1];return [p[0],TIP[w][s]*(1-d)+n*d]}):t==='y'?P.map(function(p){return [p[0],p[3]]}):null;
+    cizgi(E,P,{ad:'İstanbul trafik yoğunluğu',ol:ol,gun:t!=='g',gunluk:t==='y',ara:t==='y'?4320:t==='g'?30:180});$('#tr-ol').textContent=YAZI[t]}).catch(function(){E.innerHTML='<p class="u-not">İBB verisi şu an alınamadı. Servis yalnızca Türkiye\'den açılıyor; VPN açıksa kapatıp dene.</p>'})}
 /* harita dosyası: ilçe ve yapıların yol parçaları */
 var HR=fetch(K?K.dataset.h:A.h).then(function(r){return r.text()}).then(function(t){var b=t.trim().split('\n#\n'),S=[],n36=function(s){return parseInt(s,36)};
   var I=b[0].split('\n').map(function(l){var k=l.indexOf(':'),L=[];l.slice(k+1).split(' ').forEach(function(p){var c=/^(\w+)\.(\w+)(\+?)$/.exec(p),s=n36(c[1]),u=n36(c[2]);L.push([s,u]);if(c[3])L.push([s+10000,u])});L.forEach(function(p){S.push(p[0])});return {ad:l.slice(0,k),L:L}});
