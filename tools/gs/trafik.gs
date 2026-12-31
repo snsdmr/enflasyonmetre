@@ -14,7 +14,7 @@ function trafikYaz_(q) {
     if (c.get(k)) return { tamam: 1, vardi: 1 };
     var s = kayitSayfa_('trafik', ['dilim', 'indeks', 'ilce', 'yapi']); if (!s) return { hata: 'kurulum' };
     var n = s.getLastRow(); if (n > 1 && String(s.getRange(n, 1).getValue()).replace(/^'/, '') === dilim) { c.put(k, '1', 3600); return { tamam: 1, vardi: 1 }; }
-    s.appendRow(["'" + dilim, q.i.join(' '), q.d.join(' '), q.y.join(' ')]);
+    s.appendRow([dilim, q.i.join(' '), q.d.join(' '), q.y.join(' ')].map(function (x) { return "'" + x; }));
     if (ham) kayitSayfa_('trafik_ham_' + dilim.slice(0, 7), ['dilim', 'ham']).appendRow(["'" + dilim, ham]);
     c.put(k, '1', 3600); c.remove('trf_liste'); return { tamam: 1 };
   });
