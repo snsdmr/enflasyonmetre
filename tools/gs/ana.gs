@@ -8,7 +8,7 @@ function doGet(e) {
   return f === 'fiyat' ? fiyatVer_() : ContentService.createTextOutput('ok');
 }
 function doPost(e) {
-  var q; try { q = JSON.parse(e.postData.contents); } catch (x) { return fisJson_({ hata: 'istek' }); }
+  var q; try { var m = e.postData.contents; q = JSON.parse(m.slice(0, 4) === 'H4sI' && m.length < 4e5 ? Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(m), 'application/x-gzip')).getDataAsString() : m); } catch (x) { return fisJson_({ hata: 'istek' }); }
   if (q && q.is === 'trafik') return fisJson_(trafikYaz_(q));
   if (q && q.Data) return fisJson_(trafikPost_(q, e.parameter || {}));
   return api_(q || {});

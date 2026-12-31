@@ -8,7 +8,7 @@ public class Ana extends Activity {
     super.onCreate(b); final SharedPreferences s = getSharedPreferences("d", 0); acik = s.getBoolean("acik", true); if (acik) Is.kur(this);
     ScrollView e = new ScrollView(this); e.setBackgroundColor(Color.WHITE); e.setFitsSystemWindows(true); LinearLayout k = new LinearLayout(this); k.setFocusableInTouchMode(true); k.setOrientation(LinearLayout.VERTICAL); k.setPadding(56, 72, 56, 56); e.addView(k);
     yazi(k, "Trafik Kaydı", 28, 0xFFDC0005);
-    yazi(k, "Bu cihaz, Wi-Fi'dayken 15 dakikada bir İstanbul'un yol yoğunluğunu Enflasyonmetre arşivine yollar. Başka bir cihaz kaydettiyse bir şey indirmez. Kişisel bilgi okumaz ve göndermez. Bu ekranı kapatabilirsin.", 17, 0xFF1D1D1F);
+    yazi(k, "Bu cihaz 15 dakikada bir İstanbul'un yol yoğunluğunu Enflasyonmetre arşivine yollar. Başka bir cihaz kaydettiyse bir şey indirmez. Bildirim göstermez. Kişisel bilgi okumaz ve göndermez. Bu ekranı kapatabilirsin.", 17, 0xFF1D1D1F);
     yazi(k, "Bu cihazın adı", 15, 0xFF5F6066).setPadding(0, 0, 0, 0);
     final EditText ad = new EditText(this); ad.setText(Is.ad(this)); ad.setTextSize(19); ad.setSingleLine(true); ad.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(28)}); k.addView(ad, new LinearLayout.LayoutParams(-1, -2));
     ad.addTextChangedListener(new android.text.TextWatcher() { public void beforeTextChanged(CharSequence x, int a, int c, int d) {} public void onTextChanged(CharSequence x, int a, int c, int d) {} public void afterTextChanged(android.text.Editable x) { String y = x.toString().trim(); if (y.length() > 0) s.edit().putString("ad", y).apply(); } });
