@@ -888,7 +888,8 @@ import bilet
 urls += bilet.uret(page, tr_date, LAST, fmt, faq_ld, faq_html)
 import piyasa
 urls += piyasa.uret(page, tr_date, faq_ld, faq_html)
-import trafik
+import trafik, cihaz_sayfa
+cihaz_sayfa.uret(open('relay_fis.txt').read().strip())
 urls += trafik.uret(page, tr_date, faq_ld, faq_html)
 import basin
 urls.append(basin.uret(page, tr_date, LAST, fmt, M, gen, FG if fr else None, fr))

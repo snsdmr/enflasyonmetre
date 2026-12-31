@@ -24,16 +24,6 @@ jobs:
           call cihaz\trafik-kaldir.bat
           if exist "%LOCALAPPDATA%\EnflasyonmetreTrafik" (echo KALDI) else (echo TEMIZ)
           findstr POST sahte.txt
-  iphone:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          python3 cihaz/iphone.py ham.shortcut
-          mkdir -p out; perl -e 'alarm 120; exec @ARGV' shortcuts sign --mode anyone --input ham.shortcut --output out/trafik.shortcut || echo IMZA-OLMADI
-          ls -l out; head -c 4 out/trafik.shortcut || true
-      - uses: actions/upload-artifact@v4
-        with: { name: iphone, path: out, if-no-files-found: ignore }
   android:
     runs-on: ubuntu-latest
     steps:
@@ -53,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out }
   topla:
-    needs: [windows, iphone, android]
+    needs: [windows, android]
     if: always()
     runs-on: ubuntu-latest
     steps:

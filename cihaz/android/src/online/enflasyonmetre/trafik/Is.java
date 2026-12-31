@@ -11,6 +11,8 @@ public class Is extends JobService {
     if (android.os.Build.VERSION.SDK_INT >= 26) b.setRequiresBatteryNotLow(true);
     s.schedule(b.build());
   }
+  static boolean tv(Context c) { return c.getPackageManager().hasSystemFeature("android.software.leanback"); }
+  static String ad(Context c) { return c.getSharedPreferences("d", 0).getString("ad", (tv(c) ? "Televizyon " : "Telefon ") + android.os.Build.MODEL); }
   static void durdur(Context c) { ((JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE)).cancel(1); }
   static byte[] al(String u, byte[] veri) throws IOException {
     HttpURLConnection b = (HttpURLConnection) new URL(u).openConnection(); b.setConnectTimeout(20000); b.setReadTimeout(60000); b.setRequestProperty("User-Agent", "enflasyonmetre-bot/1.0 (+https://enflasyonmetre.online)");
@@ -25,8 +27,9 @@ public class Is extends JobService {
   static synchronized String kaydet(Context c, boolean elle) {
     String s;
     try {
-      if (!new String(al(ARSIV + "?f=trafiksor" + (elle ? "" : "&c=yedek"), null), "UTF-8").contains("BOS")) s = "Kayıt zaten vardı, bir şey indirilmedi";
-      else s = new String(al(ARSIV, al(IBB, null)), "UTF-8").contains("tamam") ? "Trafik kaydedildi" : "Arşiv kaydı kabul etmedi";
+      String k = "&ad=" + URLEncoder.encode(ad(c), "UTF-8") + "&t=" + (tv(c) ? "televizyon" : "telefon");
+      if (!new String(al(ARSIV + "?f=trafiksor" + (elle ? "" : "&y=1") + k, null), "UTF-8").contains("BOS")) s = "Kayıt zaten vardı, bir şey indirilmedi";
+      else s = new String(al(ARSIV + "?" + k.substring(1), al(IBB, null)), "UTF-8").contains("tamam") ? "Trafik kaydedildi" : "Arşiv kaydı kabul etmedi";
     } catch (Exception e) { s = "Bağlanamadı (" + e.getClass().getSimpleName() + ")"; }
     s = new SimpleDateFormat("d MMMM HH.mm", new Locale("tr")).format(new Date()) + ": " + s;
     c.getSharedPreferences("d", 0).edit().putString("son", s).apply(); android.util.Log.i("TRAFIK", s); return s;

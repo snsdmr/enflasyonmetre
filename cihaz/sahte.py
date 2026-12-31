@@ -1,7 +1,7 @@
 import http.server,sys,json
 class H(http.server.BaseHTTPRequestHandler):
     def y(s,b):
-        s.send_response(200); s.send_header('Content-Length',str(len(b))); s.end_headers(); s.wfile.write(b)
+        s.send_response(200); s.send_header('Content-Type','text/plain; charset=utf-8'); s.send_header('Content-Length',str(len(b))); s.end_headers(); s.wfile.write(b)
     def do_GET(s):
         print('GET',s.path,flush=True)
         if s.path.startswith('/ibb'): s.y(json.dumps({'Date':'x','Data':[{'T':'','S':i,'V':50,'C':2,'D':0} for i in range(10505)]}).encode())

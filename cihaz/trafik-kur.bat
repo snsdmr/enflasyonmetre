@@ -5,18 +5,22 @@ if not defined SESSIZ pause
 exit /b
 #PS#
 $k="$env:LOCALAPPDATA\EnflasyonmetreTrafik"; New-Item -ItemType Directory -Force $k | Out-Null
+$ad=''; if(-not $env:SESSIZ){Write-Host 'Bu bilgisayara bir ad ver (ornek: Annemin bilgisayari), sonra Enter tusuna bas.'; $ad=(Read-Host 'Ad').Trim()}
+if(-not $ad){$ad=$env:COMPUTERNAME}
+[IO.File]::WriteAllText("$k\ad.txt",$ad)
 @'
 $ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
 $A='https://script.google.com/macros/s/AKfycbyiiJOo6ZJDfAXb45pddrzmYA3g0PpN3FSL-J15sDXfd9A_yV-6NuEMuSIiYq-I3RUtGQ/exec'
 $B='https://tkmservices.ibb.gov.tr/web/api/TrafficData/v4/SegmentData'
 if(Test-Path "$PSScriptRoot\test.txt"){$A,$B=Get-Content "$PSScriptRoot\test.txt"}
+$K='t=bilgisayar&ad='+[uri]::EscapeDataString((Get-Content "$PSScriptRoot\ad.txt" -Encoding UTF8))
 $U='enflasyonmetre-bot/1.0 (+https://enflasyonmetre.online)'; $L="$PSScriptRoot\son.txt"
 try{
-  $d=[string](Invoke-WebRequest "$A`?f=trafiksor" -UseBasicParsing -UserAgent $U -TimeoutSec 60).Content
+  $d=[string](Invoke-WebRequest "$A`?f=trafiksor&$K" -UseBasicParsing -UserAgent $U -TimeoutSec 60).Content
   if($d -notmatch 'BOS'){$s='kayit zaten vardi'}
   else{
     $g="$PSScriptRoot\veri.json"; Invoke-WebRequest $B -UseBasicParsing -UserAgent $U -TimeoutSec 90 -OutFile $g
-    $s=[string](Invoke-WebRequest $A -Method Post -InFile $g -ContentType 'text/plain' -UseBasicParsing -UserAgent $U -TimeoutSec 90).Content; Remove-Item $g
+    $s=[string](Invoke-WebRequest "$A`?$K" -Method Post -InFile $g -ContentType 'text/plain' -UseBasicParsing -UserAgent $U -TimeoutSec 90).Content; Remove-Item $g
   }
 }catch{$s='hata: '+$_.Exception.Message}
 "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $s" | Set-Content $L

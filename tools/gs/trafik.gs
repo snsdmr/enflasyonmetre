@@ -13,9 +13,9 @@ function trafikYaz_(q) {
   if (c.get(k)) return { tamam: 1, vardi: 1 };
   return kilitli_(function () {
     if (c.get(k)) return { tamam: 1, vardi: 1 };
-    var s = kayitSayfa_('trafik', ['dilim', 'indeks', 'ilce', 'yapi']); if (!s) return { hata: 'kurulum' };
+    var s = kayitSayfa_('trafik', ['dilim', 'indeks', 'ilce', 'yapi', 'cihaz']); if (!s) return { hata: 'kurulum' };
     var n = s.getLastRow(); if (n > 1 && String(s.getRange(n, 1).getValue()).replace(/^'/, '') === dilim) { c.put(k, '1', 3600); return { tamam: 1, vardi: 1 }; }
-    s.appendRow([dilim, q.i.join(' '), q.d.join(' '), q.y.join(' ')].map(function (x) { return "'" + x; }));
+    s.appendRow([dilim, q.i.join(' '), q.d.join(' '), q.y.join(' '), trafikAd_(q.ad) || 'Site'].map(function (x) { return "'" + x; }));
     if (ham) kayitSayfa_('trafik_ham_' + dilim.slice(0, 7), ['dilim', 'ham']).appendRow(["'" + dilim, ham]);
     c.put(k, '1', 3600); c.remove('trf_liste'); return { tamam: 1 };
   });
@@ -30,12 +30,12 @@ function trafikVer_() {
   return ContentService.createTextOutput(o).setMimeType(ContentService.MimeType.JSON);
 }
 /** Kendi cihazlarımız: önce sorar (?f=trafiksor), dilim boşsa İBB'nin yol verisini olduğu gibi yollar; hesabı burası yapar.
- *  c=yedek olanlar (telefon, televizyon) dilimin ilk 5 dakikasını bilgisayara ve modeme bırakır. */
+ *  y=1 olanlar (telefon, televizyon) dilimin ilk 5 dakikasını bilgisayara ve modeme bırakır. */
 function trafikBos_(yedek) {
   var d = new Date(), k = trafikDilim_(d); if (CacheService.getScriptCache().get('trf_' + k)) return 0;
   return yedek && (+Utilities.formatDate(d, 'Europe/Istanbul', 'm') - +k.slice(-2)) < 5 ? 0 : 1;
 }
-function trafikHam_(z) {
+function trafikHam_(z, ad) {
   if (!Array.isArray(z.Data) || z.Data.length < 5000 || z.Data.length > 20000) return { hata: 'istek' };
   if (Math.abs(Date.now() - new Date(z.Date).getTime()) > 12e5) return { hata: 'eski' };
   if (!trafikBos_(0)) return { tamam: 1, vardi: 1 };
@@ -47,5 +47,47 @@ function trafikHam_(z) {
   b[0].split('\n').forEach(function (l) { var L = []; l.slice(l.indexOf(':') + 1).split(' ').forEach(function (p) { var m = /^(\w+)\.(\w+)(\+?)$/.exec(p); L.push([n(m[1]), n(m[2])]); if (m[3]) L.push([n(m[1]) + 10000, n(m[2])]); }); L.forEach(function (p) { S.push(p[0]); }); d = d.concat(hesap(L)); });
   b[1].split('\n').forEach(function (l) { y = y.concat(hesap(l.split(';')[2].split(' ').map(function (p) { var m = /^(\w+)[<>](\w+)$/.exec(p); return [n(m[1]), n(m[2])]; }))); });
   var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  return trafikYaz_({ i: [-1, -1, -1], d: d, y: y, h: S.map(function (s) { var x = D[s] || {}, k = ((x.C || 0) & 7) * 256 + Math.max(0, Math.min(255, x.V || 0)); return A[k >> 6] + A[k & 63]; }).join('') });
+  return trafikYaz_({ ad: ad, i: [-1, -1, -1], d: d, y: y, h: S.map(function (s) { var x = D[s] || {}, k = ((x.C || 0) & 7) * 256 + Math.max(0, Math.min(255, x.V || 0)); return A[k >> 6] + A[k & 63]; }).join('') });
 }
+/** Cihaz defteri: ad, tür, son soru, son kayıt. Yalnızca site sahibinin ekranında görünür. */
+function trafikAd_(x) { return String(x || '').replace(/[^\w ığüşöçİĞÜŞÖÇ.\-]/g, '').trim().slice(0, 28); }
+function trafikCihaz_(ad, tur, kayit) {
+  ad = trafikAd_(ad); if (!ad) return;
+  try { kilitli_(function () {
+    var P = PropertiesService.getScriptProperties(), K = JSON.parse(P.getProperty('TRF_CIHAZ') || '{}'), o = K[ad];
+    if (!o) { if (Object.keys(K).length >= 20) return; o = K[ad] = {}; }
+    o.t = /^(bilgisayar|telefon|televizyon|modem|iphone)$/.test(tur) ? tur : 'cihaz'; o.g = Date.now(); if (kayit) o.k = o.g;
+    P.setProperty('TRF_CIHAZ', JSON.stringify(K));
+  }); } catch (e) { console.log('cihaz ' + e); }
+}
+/** iPhone (i=1) için cevap bir adrestir: dilim boşsa İBB'nin adresi, doluysa birkaç harflik boş sayfa. Kestirme o adresi açıp gelen dosyayı yollar. */
+function trafikGet_(p) { if (p.ad) trafikCihaz_(p.ad, p.t, 0); var b = trafikBos_(p.y === '1'); return ContentService.createTextOutput(p.i === '1' ? (b ? 'https://tkmservices.ibb.gov.tr/web/api/TrafficData/v4/SegmentData' : 'https://script.google.com/macros/s/AKfycbyiiJOo6ZJDfAXb45pddrzmYA3g0PpN3FSL-J15sDXfd9A_yV-6NuEMuSIiYq-I3RUtGQ/exec?f=dolu') : b ? 'BOS' : 'DOLU'); }
+function trafikPost_(q, p) { var r = trafikHam_(q, p.ad); if (p.ad) trafikCihaz_(p.ad, p.t, r.tamam && !r.vardi); return r; }
+function trafikEkran_(q) {
+  var P = PropertiesService.getScriptProperties(), K = JSON.parse(P.getProperty('TRF_CIHAZ') || '{}');
+  if (q.sil) kilitli_(function () { K = JSON.parse(P.getProperty('TRF_CIHAZ') || '{}'); delete K[q.sil]; P.setProperty('TRF_CIHAZ', JSON.stringify(K)); });
+  var s = kayitSayfa_('trafik', ['dilim', 'indeks', 'ilce', 'yapi', 'cihaz']), n = s.getLastRow(), a = Math.max(2, n - 179), al = JSON.parse(P.getProperty('TRF_ALARM') || 'null');
+  var L = n < 2 ? [] : s.getRange(a, 1, n - a + 1, 5).getValues().map(function (r) { return [String(r[0]).replace(/^'/, ''), String(r[4]).replace(/^'/, '') || 'Site']; });
+  return { simdi: Date.now(), cihazlar: K, kayitlar: L, alarm: al, dilim: trafikDilim_(new Date()) };
+}
+/** Zamanlayıcı 15 dakikada bir çalıştırır: biten dilimde hiç kayıt yoksa site sahibine haber verir; düzelince bir kez daha. */
+function trafikBekci() {
+  var P = PropertiesService.getScriptProperties(); if ((P.getProperty('TRF_CIHAZ') || '{}') === '{}') return;
+  var d = new Date(), k = trafikDilim_(d), on = trafikDilim_(new Date(d.getTime() - (+Utilities.formatDate(d, 'Europe/Istanbul', 'm') - +k.slice(-2) + 1) * 6e4)), C = CacheService.getScriptCache();
+  var var_ = function (x) { if (C.get('trf_' + x)) return true; var s = kayitSayfa_('trafik', ['dilim', 'indeks', 'ilce', 'yapi', 'cihaz']), n = s.getLastRow(), a = Math.max(2, n - 3); return n > 1 && s.getRange(a, 1, n - a + 1, 1).getValues().some(function (r) { return String(r[0]).replace(/^'/, '') === x; }); };
+  var al = JSON.parse(P.getProperty('TRF_ALARM') || 'null'), S = function (x) { return x.slice(11).replace(':', '.'); };
+  if (!var_(on)) {
+    if (!al) { P.setProperty('TRF_ALARM', JSON.stringify({ bas: on, son: Date.now() })); trafikHaber_('Trafik kaydı gelmiyor', 'Saat ' + S(on) + ' diliminde hiçbir cihazdan trafik verisi gelmedi. Bilgisayar açık mı, internet var mı bir bak.\n\nDüzelince bir kez daha haber vereceğim, arada mesaj atmayacağım.'); }
+    else if (Date.now() - al.son > 12 * 36e5) { al.son = Date.now(); P.setProperty('TRF_ALARM', JSON.stringify(al)); trafikHaber_('Trafik kaydı hâlâ gelmiyor', al.bas.slice(8, 10) + '.' + al.bas.slice(5, 7) + ' saat ' + S(al.bas) + "'den beri hiçbir cihazdan veri gelmedi."); }
+  } else if (al) { P.deleteProperty('TRF_ALARM'); trafikHaber_('Trafik kaydı yeniden başladı', 'Boşluk saat ' + S(al.bas) + ' diliminde başlamıştı, saat ' + S(on) + ' kaydı geldi.'); }
+}
+function trafikHaber_(konu, metin) {
+  metin += '\n\nHangi cihaz ne zaman kaydetti:\nhttps://enflasyonmetre.online/cihaz/#' + yonetimAnahtar_() + '\n\nBu bağlantı yalnızca sana özel, kimseyle paylaşma.';
+  var P = PropertiesService.getScriptProperties(), tk = P.getProperty('TG_TOKEN'), ch = P.getProperty('TG_CHAT');
+  try {
+    if (tk && ch) UrlFetchApp.fetch('https://api.telegram.org/bot' + tk + '/sendMessage', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ chat_id: ch, text: konu + '\n\n' + metin }), muteHttpExceptions: true });
+    UrlFetchApp.fetch('https://script.google.com/macros/s/AKfycby41ajY3oNe6M3UHt1OnOxhSFEl42nQSyKEadg59xjb1Vq5CDAfax_nqraDhIDMNeCR/exec', { method: 'post', muteHttpExceptions: true, payload: { s: 'enflasyonmetre.online', name: konu, email: '', message: metin } });
+  } catch (e) { console.log('trafik haber ' + e); }
+}
+/** Bir kez elle: ekran bağlantısını mail atar. */
+function trafikEkranMail() { trafikHaber_('Trafik cihazları ekranın hazır', 'Cihazları buradan kurabilir, hangisinin ne zaman kayıt yaptığını görebilirsin. Bir dilim boş geçerse bu adrese haber gelecek.'); }
