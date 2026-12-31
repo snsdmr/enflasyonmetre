@@ -1,10 +1,33 @@
 name: Brosur arsivi
 on:
+  schedule:
+    - cron: '7 5 * * *'     # 08:07 Türkiye
+    - cron: '37 11 * * *'   # 14:37, gün içinde yenilenenler
   workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: brosur
 jobs:
-  kesif:
+  arsiv:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/brosur_kesif.py
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils && pip install -q pillow
+      - run: python3 tools/brosur_arsiv.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Kaydet ve siteyi yenile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "enflasyonmetre-bot"
+          git config user.email "bot@enflasyonmetre.online"
+          git add veri/brosur.json assets/brosur
+          if ! git diff --cached --quiet; then
+            git commit -m "Brosur arsivi $(date -u +%F)"
+            git pull --rebase -q && git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/dispatches" -f ref=main
+          fi
