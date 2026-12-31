@@ -175,3 +175,5 @@ table{border-color:var(--line);border-radius:12px}th{background:var(--soft);colo
 .kz{margin-top:0;border-bottom:1px solid var(--line)}.kz .kart{margin:4px 0 16px}.kart .kr:not(:has(.im)){grid-template-columns:1fr auto}
 .oda_{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}.oda_ h2{margin-top:34px}@media(max-width:860px){.oda_{grid-template-columns:1fr}}
 .sec_{display:flex;flex-wrap:wrap;gap:8px}.sec_ label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:500}.sec_ input{width:18px;height:18px;margin:0}
+/* telefonda hiçbir şey fiyatların üstünde yüzmez: sohbet düğmesi sayfanın sonunda durur */
+@media(max-width:860px){#asb,#asb.gz{position:static;display:flex;width:calc(100% - 32px);max-width:420px;height:48px;margin:8px auto 24px;padding:0 16px;justify-content:center;align-items:center;gap:10px;font-size:16px;opacity:1;transform:none;visibility:visible;pointer-events:auto;box-shadow:none;border-radius:10px}}
