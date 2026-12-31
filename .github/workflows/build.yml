@@ -9,7 +9,7 @@ on:
     - cron: '9 13 * * *'    # 16:09
   workflow_dispatch:
   push:
-    paths: ['build.py', 'katalog.py', 'yazilar.py', 'ikon.py', 'resmi.py', 'akaryakit.py', 'basin.py', 'ozgun.py', 'normal.py', 'alanlar.py', 'bilet.py', 'veri/brosur.json', 'assets/yazi/**', 'assets/hesap.js', 'sepet.html', 'fiyat_gecmisi.py', 'zincir.py', 'asistan.py', 'sor_acik.txt', 'assets/asistan.js', 'assets/asistan-beyin.js', 'tufe_cek.py', 'tasarim.py', 'diger_enflasyon.json', 'snippet.html', 'fiyatlar.html', 'assets/style.css', 'assets/urun.js', 'assets/site.js', '.github/workflows/build.yml', 'templates/**']
+    paths: ['build.py', 'katalog.py', 'yazilar.py', 'ikon.py', 'resmi.py', 'akaryakit.py', 'basin.py', 'ozgun.py', 'normal.py', 'alanlar.py', 'bilet.py', 'piyasa.py', 'assets/piyasa.js', 'veri/brosur.json', 'assets/yazi/**', 'assets/hesap.js', 'sepet.html', 'fiyat_gecmisi.py', 'zincir.py', 'asistan.py', 'sor_acik.txt', 'assets/asistan.js', 'assets/asistan-beyin.js', 'tufe_cek.py', 'tasarim.py', 'diger_enflasyon.json', 'snippet.html', 'fiyatlar.html', 'assets/style.css', 'assets/urun.js', 'assets/site.js', '.github/workflows/build.yml', 'templates/**']
 permissions:
   contents: write
 concurrency:
@@ -29,6 +29,9 @@ jobs:
       - name: Fislerden gelen anonim fiyatlar
         continue-on-error: true
         run: curl -sL --retry 2 -m 90 "$(cat relay_fis.txt)?f=fiyat" -o fisler.json
+      - name: Kur ve altin (gunde bir kayit)
+        continue-on-error: true
+        run: python3 tools/piyasa_cek.py
       - name: Sayfalari uret
         run: |
           python3 build.py

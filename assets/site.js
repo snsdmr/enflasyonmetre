@@ -11,7 +11,7 @@ const Liste=window.Liste={oku,yaz,bildir,var:k=>oku().some(x=>x.k===k),sil:k=>{c
  adet:(k,n)=>{const l=oku(),v=l.find(x=>x.k===k);if(!v)return;if(n<1)return Liste.sil(k);v.a=Math.min(99,n);yaz(l)},cevir:(k,p)=>Liste.var(k)?(Liste.sil(k),false):Liste.ekle(k,p)};
 function isaretle(){const l=oku(),K=new Set(l.map(x=>x.k));$$('[data-l]').filter(b=>b.classList.contains('ekle')).forEach(b=>{const v=K.has(b.dataset.l),y=b.classList.contains('yz');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.textContent=y?(v?'✓ Listende':'+ Listeme ekle'):v?'✓':'+'});
  const t=$('.tab [data-t=listem]');if(t){let i=$('i',t);if(l.length){if(!i){i=el('i');t.append(i)}i.textContent=l.length}else if(i)i.remove()}
- const h=$('.lsh');if(h){let i=$('i',h);if(l.length){if(!i){i=el('i');h.append(i)}i.textContent=l.length}else if(i)i.remove()}}
+ document.querySelectorAll('.lsh,.tab a[href="/listem/"]').forEach(h=>{let i=$('i',h);if(l.length){if(!i){i=el('i');h.append(i)}i.textContent=l.length}else if(i)i.remove()})}
 Liste.isaretle=isaretle;
 d.addEventListener('click',e=>{const b=e.target.closest('.ekle[data-l]');if(b){e.preventDefault();Liste.cevir(b.dataset.l,b.dataset.p);return}
  const h=e.target.closest('.hzr button');if(h){const g=d.getElementById(h.parentNode.dataset.i);if(g){g.value=h.textContent.replace(/\s*TL$/,'');g.dispatchEvent(new Event('input',{bubbles:true}))}return}

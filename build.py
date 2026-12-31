@@ -109,7 +109,7 @@ def kirinti(t): return re.sub(r",? \d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]+ 2
 
 def alt():
     """Her sayfanın altındaki bağlantılar: Google ve ziyaretçi bütün bölümlere tek tıkla ulaşır."""
-    K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Fiyat geçmişi", "/fiyat-gecmisi/"), ("Kozmetik fiyatları", "/kozmetik/"), *_DAY, ("Sıfır araba fiyatları", "/araba-fiyatlari/"), ("Yerli markalar", "/yerli-markalar/"), ("Bilet fiyatları", "/bilet-fiyatlari/"), ("Birim fiyat hesaplama", "/birim-fiyat-hesaplama/"), *((("Pinti AI: fiyat sor", "/sor/"),) if SOR else ()), ("Benzin ve motorin", "/akaryakit/"))),
+    K = (("Fiyatlar", (("Bugünkü indirimler", "/indirimler/"), ("Zamlanan ürünler", "/zamlananlar/"), ("Fiyat ara", "/fiyatlar/"), ("Fiyat geçmişi", "/fiyat-gecmisi/"), ("Kozmetik fiyatları", "/kozmetik/"), *_DAY, ("Sıfır araba fiyatları", "/araba-fiyatlari/"), ("Yerli markalar", "/yerli-markalar/"), ("Bilet fiyatları", "/bilet-fiyatlari/"), ("Birim fiyat hesaplama", "/birim-fiyat-hesaplama/"), *((("Pinti AI: fiyat sor", "/sor/"),) if SOR else ()), ("Benzin ve motorin", "/akaryakit/"), ("Döviz ve altın", "/doviz-altin/"))),
          ("Marketler", (("En ucuz market", "/market/"), ("İki marketi karşılaştır", "/karsilastir/"), ("Otomatik sepet", "/sepet/"), *((("Fişini analiz et", "/fis/"), ("Hesabım ve fişlerim", "/hesabim/"), ("Alışveriş listem", "/listem/")) if os.path.exists("fis_acik.txt") else ()), ("Aylık mutfak masrafı", "/mutfak-masrafi/"), ("1.000 TL ile ne alınır?", "/1000-tl-ile-ne-alinir/"), ("Ramazan kolisi", "/ramazan-kolisi/"), ("Aktüel kataloglar", "/kataloglar/"))),
          ("Enflasyon", (("Enflasyon hesaplama", "/enflasyon-hesaplama/"), ("Enflasyon oranı", "/enflasyon-orani/"), ("Emekli ve memur zammı", "/emekli-zammi/"), ("Asgari ücret", "/asgari-ucret/"), ("Kira artış oranı", "/kira-artis-orani/"), ("Gıda enflasyonu", "/gida-enflasyonu/"), ("Harcama grupları", "/gruplar/"), ("Senin enflasyonun", "/sosyal/"), ("Ürün endeksleri", "/urunler/"))),
          ("Site", (("Yazılar", "/yazilar/"), ("Hakkında", "/hakkinda/"), ("Basın ve veri", "/basin/"), ("Metodoloji", "/metodoloji/"), ("Gizlilik", "/gizlilik/"), ("Kullanım koşulları", "/kullanim-kosullari/"), ("İletişim", "/iletisim/"))))
@@ -152,7 +152,7 @@ def sonraki(path):
 
 NOIDX, TARIH = set(), {}
 SNIP_R = re.sub(r"<script async src=\"https://pagead2[^>]*></script>\n?", "", SNIP)   # reklam kodu olmayan sürüm
-SABIT = {"/gizlilik/": "2026-12-28", "/iletisim/": "2026-12-20", "/hakkinda/": "2026-12-28"}
+SABIT = {"/gizlilik/": "2026-12-31", "/iletisim/": "2026-12-20", "/hakkinda/": "2026-12-28"}
 def page(path, title, desc, body, crumbs=(), extra_ld=(), grup=None, tarih=None, zayif=False, reklam=True):
     """zayif: verisi az ya da başka kaynaktan derlenen sayfa. Ziyaretçiye açık kalır; Google'a, site haritasına ve reklama kapanır."""
     url = SITE + path
@@ -704,6 +704,7 @@ urls.append(page("/metodoloji/", "Metodoloji: endeks nasıl hesaplanıyor? | Enf
 urls.append(page("/gizlilik/", "Gizlilik ve çerezler | Enflasyonmetre", "Enflasyonmetre hangi verileri topluyor, hangi çerezleri kullanıyor, reklam ve istatistik çerezleri nasıl kapatılır?",
     """<h1>Gizlilik ve çerezler</h1><p class='lead'>Bu sayfa, siteyi ziyaret ettiğinde hangi verilerin işlendiğini açıklar.</p>
 <h2>Ziyaret istatistikleri</h2><p>Site Google Analytics kullanır. Ölçüm kodu sayfada ilk hareketinden (dokunma, kaydırma) ya da 15 saniyeden sonra yüklenir; otomatik tarayıcılar sayılmaz. Google Analytics çerezler aracılığıyla ziyaret edilen sayfa, cihaz türü ve yaklaşık konum gibi bilgileri toplar. Ayrıca her ziyarette sayfa adresi, geldiğin sitenin adı, cihaz türü (telefon ya da bilgisayar), gezilen sayfa sayısı ve sitede geçen süre site sahibine bildirilir. Bu bildirimde IP adresi, ad ya da seni tanıtan başka bir bilgi yer almaz.</p>
+<h2>Döviz, altın ve trafik bilgisi</h2><p>Ana sayfada ve döviz altın sayfasında tarayıcın rakamları doğrudan Trunçgil Finans ve İstanbul Büyükşehir Belediyesi sunucularından alır. Bu sırada, her internet bağlantısında olduğu gibi, IP adresin bu iki sunucuya ulaşır. Biz bu isteklere kişisel bilgi eklemeyiz.</p>
 <h2>Pinti AI (fiyat asistanı)</h2><p>Net sorular cihazında yanıtlanır. Ötekilerde soru metni, anlaşılması için Google Gemini veya Mistral servisine gönderilir; bu servislerin ücretsiz sürümleri gelen metinleri ürünlerini geliştirmek için kullanabilir. Maaş ve kira gibi 1.000 ve üstü tutarlar, e-posta adresleri ve telefon numaraları gönderilmeden önce metinden çıkarılır. Tarayıcında rastgele bir numara saklanır, yalnızca soru sınırı için kullanılır. Soru metnini kaydetmeyiz; yalnızca gün, soru türü (örneğin fiyat ya da maaş), sorulan ürün adı ve cevap bulunup bulunmadığı kişiyle eşleştirilmeden kaydedilir.</p>
 <h2>İletişim formu</h2><p>Forma yazdığın ad, e-posta ve mesaj yalnızca sana yanıt vermek için kullanılır.</p>
 @@FIS@@<h2>Reklamlar</h2><p>Site, reklam göstermek için Google AdSense kodu kullanır. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Kişiselleştirilmiş reklamları <a href="https://www.google.com/settings/ads" rel="nofollow">Google Reklam Ayarları</a> sayfasından, diğer satıcılarınkini <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a> adresinden kapatabilirsin. Ayrıntı: <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">Google iş ortağı sitelerden gelen bilgileri nasıl kullanır</a>.</p>
@@ -885,6 +886,8 @@ import resmi
 urls += alanlar.uret(page, tr_date, LAST, fmt, tl_lower, D, _U, _EKU, NZ, ITEM_GROUP, ub, faq_ld, faq_html, FG if fr else {}, MAG, slug, resmi.ASGARI)
 import bilet
 urls += bilet.uret(page, tr_date, LAST, fmt, faq_ld, faq_html)
+import piyasa
+urls += piyasa.uret(page, tr_date, faq_ld, faq_html)
 import basin
 urls.append(basin.uret(page, tr_date, LAST, fmt, M, gen, FG if fr else None, fr))
 
@@ -903,10 +906,10 @@ import resmi as _r
 nu_, nz_ = (len({p["n"] + p["m"] for p in DEG if (p["ch"] < 0) == k and not p["not_"].startswith("dün")}) for k in (True, False))
 nu_, nz_ = (sum((p["ch"] < 0) == k for p in DEG) for k in (True, False))   # /indirimler/ ve /zamlananlar/ ile aynı sayı
 hizli = [x for x in ("Süt", "Yumurta", "Elma", "Tavuk", "Ayçiçek yağı", "Peynir", "Deterjan")]
-ozet_ = [(f"{nu_} ürün", "bugün ucuzladı", "/indirimler/")] * bool(nu_) + [(f"{nz_} ürün", "bugün pahalandı", "/zamlananlar/")] * bool(nz_) + ([(E(LV[0]["m"]), "en ucuz market", "/market/")] if LV else []) + ([(f"{fmt(ist['b'])} TL", f"benzin, {E(ist['ad'])}", "/akaryakit/")] if ist else [])
+kutu_ = piyasa.kutular() + [piyasa.trafik()] + ([f"<a href='/akaryakit/'><span>Benzin</span><b>{fmt(ist['b'])} TL</b><i>{E(ist['ad'])}</i></a>"] if ist else []) + ([f"<a href='/market/'><span>En ucuz market</span><b>{E(LV[0]['m'])}</b><i>ortalamadan %{fmt(100 - LV[0]['v'], 1)} ucuz</i></a>"] if LV else [])
 home = f"""<div class="hero"><div><div class="hl_"><h1>Hangi markette kaça?</h1><p>Ürünü yaz. Marketlerdeki fiyatını ve nasıl değiştiğini gör.</p>
 <form class="ara" action="/fiyatlar/" role="search" autocomplete="off"><input name="q" type="search" aria-label="Ürün ara" placeholder="Örneğin elma, süt, deterjan" required><button class="btn">Fiyat ara</button></form>
-<p class="hzl">""" + "".join(f'<a href="/fiyatlar/?q={__import__("urllib.parse").parse.quote(tl_lower(x))}">{x}</a>' for x in hizli) + "</p></div>" + ("<div class='hr_'>" + "".join(f"<a href='{u}'><b>{a}</b><span>{b}</span></a>" for a, b, u in ozet_) + "</div>" if len(ozet_) > 2 else "") + """</div></div>
+<p class="hzl">""" + "".join(f'<a href="/fiyatlar/?q={__import__("urllib.parse").parse.quote(tl_lower(x))}">{x}</a>' for x in hizli) + "</p></div>" + f"<div class='hs_'><div class='hr_'>{''.join(kutu_)}</div>{piyasa.kaynak(tr_date)}</div>" + """</div></div>
 <div class="wrap">"""
 if ucuz or zam:
     home += f'<h2 class="ilk_">Bugün ne değişti?</h2><p class="alt_">{tr_date(LAST)}, önceki güne göre. Ürüne bas, bütün marketleri ve fiyat geçmişini gör.</p><div class="iki">'
